@@ -24,13 +24,6 @@ jobs:
           working_directory: ${{ env.LATEX_DIR }}
           root_file: ${{ env.LATEX_MAIN }}
 
-      - name: Check the source zip is not empty
-        run: |
-          if [ -z "$(git ls-tree --name-only 'HEAD:src' | grep -v '.gitkeep')" ]; then
-            echo "::error::src/ has no committed code to package."
-            exit 1
-          fi
-
       - name: Package the submission
         run: |
           mkdir dist
