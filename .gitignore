@@ -1,0 +1,21 @@
+# LaTeX build output
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.cut
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+
+# The compiled article — CI rebuilds it from source on every release.
+report/main.pdf
+
+# Release staging directory used by .github/workflows/release.yml
+dist/
