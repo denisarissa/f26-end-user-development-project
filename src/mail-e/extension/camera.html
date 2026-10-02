@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>mail-E — camera</title>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <h1>mail-E · camera</h1>
+    <p class="dump">Chrome shows no permission prompt inside a side panel, so the camera is asked for
+      here, once; the grant belongs to the extension and holds in the panel afterwards.</p>
+  </header>
+  <p><button type="button" class="unlink" id="ask">allow the camera</button></p>
+  <p class="hint" id="status">Nothing is recorded: the stream is opened to get the grant and closed at once.</p>
+</div>
+<script src="camera.js"></script>
+</body>
+</html>

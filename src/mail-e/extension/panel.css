@@ -1,0 +1,460 @@
+/* Gmail's own dialog as the model: grey label column, underline-only fields, hairline rows,
+   plain text marks, one Gmail blue. Amber warns, red is for trash. Both themes from tokens. */
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --card: #ffffff;
+  --ink: #202124;
+  --muted: #5f6368;
+  --faint: #80868b;
+  --line: #dadce0;
+  --accent: #1a73e8;
+  --accent-bg: #f1f3f4;   /* row hover, Gmail's grey — not a tint of the accent */
+  --amber: #b06000;
+  --amber-bg: #f1f3f4;
+  --chip-bg: #f1f3f4;
+  --danger: #c5221f;
+  --danger-bg: #f1f3f4;
+  /* Gmail's surfaces, as its light theme draws them — replaced by what content.js reads
+     off the real page: the page behind the cards, the list card's corner radius, the
+     search box, the Compose button (its own text colour and radius) */
+  --page: #f6f8fc;
+  --radius: 16px;
+  --search: #eaf1fb;
+  --search-radius: 24px;
+  --compose: #c2e7ff;
+  --compose-ink: #001d35;
+  --compose-radius: 16px;
+}
+
+/* Gmail's theme, sampled by content.js, sets --bg/--ink/--accent and the greys inline on
+   <html>; these two blocks switch what is not sampled — the warning colours and the native
+   controls' scheme — by the paper's darkness, whatever the OS says. */
+:root[data-theme="light"] { color-scheme: light; --accent: #1a73e8; --amber: #b06000; --danger: #c5221f;
+  --page: #f6f8fc; --search: #eaf1fb; --compose: #c2e7ff; --compose-ink: #001d35; }
+:root[data-theme="dark"] { color-scheme: dark; --accent: #8ab4f8; --amber: #f0bf5a; --danger: #f28b82;
+  --page: #111111; --search: #2d2e31; --compose: #a8c7fa; --compose-ink: #062e6f; }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #202124;
+    --card: #202124;
+    --ink: #e8eaed;
+    --muted: #9aa0a6;
+    --faint: #80868b;
+    --line: #3c4043;
+    --accent: #8ab4f8;
+    --accent-bg: #2d2e31;
+    --amber: #f0bf5a;
+    --amber-bg: #2d2e31;
+    --chip-bg: #2d2e31;
+    --danger: #f28b82;
+    --danger-bg: #2d2e31;
+    --page: #111111;
+    --search: #2d2e31;
+    --compose: #a8c7fa;
+    --compose-ink: #062e6f;
+  }
+}
+
+* { box-sizing: border-box; border-radius: 0; }
+
+body {
+  margin: 0;
+  background: var(--page); /* the page behind Gmail's cards; the panel itself is one card */
+  color: var(--ink);
+  font: 13px/1.5 Roboto, "Google Sans Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  font-family: var(--font, Roboto, "Google Sans Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+}
+
+/* the panel as one of Gmail's cards: its paper, its corner radius, on its page */
+.wrap {
+  padding: 14px 16px 24px;
+  max-width: 560px;
+  margin: 8px;
+  background: var(--bg);
+  border-radius: var(--radius);
+}
+
+.head { margin-bottom: 14px; }
+h1 { margin: 0; font-size: 14px; font-weight: 500; }
+.dump { margin: 0; color: var(--muted); font-size: 12px; }
+
+button { border-radius: 0; }
+
+/* ---------------------------------------------- mirroring Gmail's own filter dialog */
+
+/* the filter line drawn like Gmail's search box: its colour, its rounding */
+.mirror {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin-bottom: 4px;
+  padding: 8px 14px;
+  background: var(--search);
+  border-radius: var(--search-radius);
+  color: var(--muted);
+  font-size: 12px;
+}
+/* the sentence gets its own line, so the query has the whole width to itself */
+.mirror > span:first-child:has(+ .mirror-criteria) { flex-basis: 100%; }
+/* one line of Gmail notation; at 320 px it clips rather than pushing "unlink" away */
+.mirror-criteria {
+  min-width: 0;
+  flex: 0 1 auto;
+  max-width: calc(100% - 4rem); /* room for "unlink" on the same line */
+  color: var(--ink);
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mirror > .unlink { flex: 0 0 auto; }
+.unlink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  color: var(--accent);
+  cursor: pointer;
+}
+.unlink:hover { text-decoration: underline; }
+
+
+.mirror-would .would { color: var(--muted); margin-right: 6px; }
+.warn { margin: 6px 0 0; color: var(--amber); }
+
+/* ------------------------------------------------------------------ form */
+
+.form, .form[hidden] { display: none; } /* the mirror's state, never a place to type */
+.form { margin-bottom: 4px; }
+
+.row {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  gap: 8px;
+  align-items: end;
+  min-height: 34px;
+  margin-bottom: 2px;
+}
+.row > label { color: var(--muted); padding-bottom: 5px; line-height: 1.3; }
+
+input[type="text"], input[type="number"], input[type="date"], select {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 5px 0 4px;
+}
+input[type="text"]::placeholder, input[type="number"]::placeholder { color: var(--faint); }
+/* Gmail's focus: the underline turns blue and thickens — that is the ring, no box around it */
+input[type="text"]:focus, input[type="number"]:focus, input[type="date"]:focus, select:focus {
+  outline: none;
+  border-bottom: 2px solid var(--accent);
+  padding-bottom: 3px;
+}
+/* Gmail's own dropdowns: the word, a small grey caret, the underline — no native button chrome.
+   The caret is #80868b, which is --faint in both themes. */
+select {
+  appearance: none;
+  padding-right: 12px;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0h8L4 5z' fill='%2380868b'/%3E%3C/svg%3E") no-repeat right 0 center;
+  cursor: pointer;
+}
+select:disabled { cursor: default; }
+option, optgroup { background: var(--bg); color: var(--ink); }
+
+/* Gmail's size row on one line: [greater than ▾] [ 500 ] [MB ▾]. 320 px leaves ~180 px
+   for the cell, so the number box is what gives way — down to 2 rem, enough for "500". */
+.size-cell { display: flex; flex-wrap: nowrap; gap: 6px; min-width: 0; }
+.size-cell select { width: auto; flex: 0 0 auto; max-width: 100%; } /* a long label option must not widen the panel */
+.size-cell input { flex: 1 1 2.5rem; min-width: 1.75rem; }
+.size-cell input[type="date"] { flex: 1 1 0; min-width: 0; }
+
+/* Date within and Search: Gmail's search options, gone from a filter it creates — said
+   under the label, where it does not fight the controls for the 320 px */
+.tag {
+  display: block;
+  font-size: 11px;
+  color: var(--faint);
+  cursor: help;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.row:has(.tag) { min-height: 42px; }
+.row.check { min-height: 38px; align-items: center; }
+.check-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.check-cell label { color: var(--ink); }
+input[type="checkbox"] { accent-color: var(--accent); margin: 0; width: 16px; height: 16px; }
+
+/* ------------------------------------------------------------- results */
+
+.out { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.out.stale { opacity: 0.5; }
+
+.summary {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.count {
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.count-label { color: var(--muted); font-size: 14px; }
+.sub { margin: 2px 0 0; color: var(--muted); font-size: 12px; width: 100%; }
+.hint { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+.summary + .sub + .warn { font-weight: 500; }
+
+.block { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--line); }
+.block-title {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* one line of text, "6 all mail → 2 From → 2 Doesn't have", wrapping like prose */
+.funnel { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
+.step { white-space: nowrap; }
+.step-n { font-weight: 500; }
+.step-label { color: var(--muted); margin-left: 3px; }
+.arrow { color: var(--faint); }
+
+/* chips and marks: plain words in a row, set apart by a middle dot */
+.chips { display: flex; flex-wrap: wrap; gap: 2px 0; color: var(--muted); }
+.chip { font-size: 12px; color: var(--muted); }
+.chip + .chip::before { content: "·"; margin: 0 7px; color: var(--faint); }
+.chip.risk { color: var(--amber); }
+
+.senders { margin: 0; padding: 0; list-style: none; }
+.sender {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.sender:last-child { border-bottom: 0; }
+.sender-who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; min-width: 0; }
+.sender-mail {
+  color: var(--faint);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.sender-n { color: var(--muted); margin-left: auto; flex: 0 0 auto; }
+
+.msgs { display: flex; flex-direction: column; }
+.msg {
+  display: block;
+  min-width: 0;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.msg:last-child { border-bottom: 0; }
+.msg:hover { background: var(--accent-bg); }
+.msg-link { display: block; text-decoration: none; color: inherit; min-width: 0; }
+.msg-top { display: flex; gap: 8px; justify-content: space-between; align-items: baseline; }
+.msg-from { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg:has(.mark.unread) .msg-from { font-weight: 700; } /* Gmail's own unread: bold sender */
+.msg-date { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.msg-subject { display: block; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg-marks { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; margin-top: 2px; }
+.mark {
+  font-size: 12px;
+  color: var(--faint);
+  /* a nested Gmail label can be 225 chars with no break opportunity: wrap it, and let it
+     shrink below its content width — flex-wrap only ever wraps *between* marks */
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.mark + .mark::before, .mark + .approx::before, .would + .mark::before {
+  content: "·";
+  margin: 0 6px;
+  color: var(--faint);
+  font-weight: 400;
+}
+.would + .mark::before { content: none; }
+.mark.star { color: var(--amber); }
+.mark.unread { color: var(--muted); }
+.mark.risk { color: var(--amber); }
+.mark.bad { color: var(--danger); font-weight: 500; }
+.mark.dead { color: var(--amber); }
+.mark.expect-set { color: var(--accent); }
+/* verdicts: met in accent, a miss in amber, never red */
+.mark.met { color: var(--accent); font-weight: 500; }
+.mark.missed, .mark.unwanted { color: var(--amber); font-weight: 500; }
+
+/* must / must not: grey words until pressed; pressed gets a blue hairline box */
+.expect { display: inline-flex; gap: 2px; margin-left: auto; padding-left: 8px; }
+.expect button {
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.3;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--faint);
+  cursor: pointer;
+}
+.expect button:hover { color: var(--accent); }
+/* pressed: Gmail's own filled chip, the Compose button's colours and rounding */
+.expect button[aria-pressed="true"] {
+  background: var(--compose);
+  border-color: transparent;
+  border-radius: var(--compose-radius);
+  color: var(--compose-ink);
+  font-weight: 500;
+}
+
+.verdict { margin: 0 0 4px; color: var(--accent); font-size: 14px; font-weight: 500; }
+.verdict.off { color: var(--amber); }
+
+.hints { margin: 0; padding: 0; list-style: none; }
+.hint-item { margin: 0 0 6px; color: var(--ink); overflow-wrap: anywhere; }
+.hint-item:last-child { margin-bottom: 0; }
+.hint-item.warn { color: var(--amber); }
+.hint-item.info { color: var(--muted); }
+
+.note { color: var(--muted); }
+
+.error { padding: 4px 0; }
+.error p { margin: 0 0 8px; }
+.error p:first-child { color: var(--danger); font-weight: 500; }
+.error p:last-child { margin-bottom: 0; }
+.error code {
+  display: block;
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+/* ------------------------------------------------- collisions with Gmail's own filters */
+
+.collision { border-bottom: 1px solid var(--line); }
+.collision:last-child { border-bottom: 0; }
+.collision-head {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  align-items: baseline;
+  margin: 0;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.collision-head:hover { background: var(--accent-bg); }
+.collision-x { color: var(--amber); font-size: 12px; flex: 0 0 auto; }
+.collision-x.bad { color: var(--danger); }
+.collision-caret { color: var(--muted); font-size: 12px; margin-left: auto; flex: 0 0 auto; padding-right: 2px; }
+.collision-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+/* 320 px wide: a long Gmail query must clip, never push the caret off the panel. */
+.collision-why {
+  font-size: 12px;
+  color: var(--faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.clash-note { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.clash-note.warn { margin: 0; color: var(--amber); }
+.clash-note.bad { color: var(--danger); }
+.acts { display: flex; flex-wrap: wrap; gap: 2px 0; align-items: baseline; }
+.collision-text > .acts { margin-top: 2px; }
+.contested { padding-left: 20px; margin-bottom: 8px; }
+.contested-note { margin: 0 0 6px; padding-left: 20px; color: var(--muted); font-size: 12px; }
+
+.filters > summary { cursor: pointer; list-style-position: inside; margin-bottom: 0; }
+.filters[open] > summary { margin-bottom: 6px; }
+.filters > summary::marker { color: var(--faint); }
+.filters > .block:first-of-type { margin-top: 6px; }
+/* blocks folded inside Breakdown: titled, not ruled — they belong to the one above */
+.filters > .block { border-top: 0; padding-top: 0; margin-top: 16px; }
+.sub-title { margin-top: 16px; }
+.rules { margin: 0; padding: 0; list-style: none; }
+.rule {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.rule:last-child { border-bottom: 0; }
+.rule-top { display: flex; gap: 8px; justify-content: space-between; }
+.rule-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.rule-n { color: var(--muted); white-space: nowrap; }
+.approx {
+  font-size: 12px;
+  color: var(--faint);
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  cursor: help;
+}
+
+.quiet { margin: 20px 0 0; color: var(--faint); font-size: 12px; }
+
+/* ------------------------------------------------------------- gaze (gaze.js) */
+
+.head .unlink { margin-left: 8px; font-size: 12px; font-weight: 400; vertical-align: baseline; }
+/* calibration: the panel under a translucent sheet, one dot at a time */
+.calib { position: fixed; inset: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 85%, transparent); }
+.calib-note { margin: 0; padding: 10px 14px; color: var(--muted); font-size: 12px; }
+.dot {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--bg);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.dwell { margin: 0; padding: 0; list-style: none; }
+.dwell-row { display: flex; gap: 10px; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid var(--line); }
+.dwell-row:last-child { border-bottom: 0; }
+.dwell-ms { color: var(--muted); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

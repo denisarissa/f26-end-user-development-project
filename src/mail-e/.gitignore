@@ -1,0 +1,13 @@
+*.db
+*.db-journal
+export/
+*.env
+.env
+__pycache__/
+filters.xml
+# demo.db is covered by *.db: synth.py builds it on each machine, it is never committed
+# WebGazer is GPL and not shipped; the README says how to fetch it
+extension/vendor/
+# gaze recordings and a saved gaze model are a participant's data
+*.gaze.csv
+gaze-model.json
