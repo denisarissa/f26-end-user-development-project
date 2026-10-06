@@ -199,6 +199,7 @@
     // Boot: the dialog was already open, so panel.js asked for it over tabs.sendMessage
     // instead of waiting for a change it had already missed — and Gmail's theme came along.
     check('the boot handshake finds an already-open dialog', /Gmail's filter dialog:/.test(text('#mirror') || ''), text('#mirror'));
+    check('the steps strip says where the user is: checking what it catches', text('#steps [aria-current="step"] .stage-no') === '2', text('#steps'));
     const t0 = themeOf();
     check('the panel is painted with Gmail\'s theme: paper, ink, an accent pushed to contrast',
       t0.scheme === 'light' && t0.bg === 'rgb(255, 255, 255)' && t0.ink === 'rgb(31, 31, 31)'
@@ -313,6 +314,11 @@
     const warn = text('.mirror-would .warn');
     check('trash risk names what would go, or stays silent when nothing matches',
       matched === 0 ? !warn : (!warn || /^would trash \d/.test(warn)), [matched, warn]);
+    const effects = [...panel().querySelectorAll('.mirror-would .effect')].map((e) => e.dataset.action);
+    check('"What will happen" has a row per ticked action', effects.includes('trash') && effects.includes('label:Faktury'), effects);
+    check('every caught message says what would happen to it',
+      [...panel().querySelectorAll('.msgs.sample .msg')].every((row) => row.querySelector('.mark.outcome')), panel().querySelectorAll('.msgs.sample .msg').length);
+    check('the steps strip is on the last step once actions are ticked', text('#steps [aria-current="step"] .stage-no') === '4', text('#steps'));
 
     // Settings → Filters reaches the same actions screen with no #create-filter hash, and
     // the criteria rows are hidden there: an empty read must never be mirrored as a filter

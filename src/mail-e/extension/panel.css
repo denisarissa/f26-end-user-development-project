@@ -105,6 +105,46 @@ button { font: inherit; border-radius: 0; }
 }
 .unlink:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 
+/* ------------------------------------------------------ the guided path: four steps */
+
+.steps { margin: 0 0 10px; }
+.stepper { display: flex; gap: 4px; margin: 0 0 6px; padding: 0; list-style: none; }
+.stage {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px 5px 5px;
+  border-radius: 16px;
+  color: var(--faint);
+  font-size: 12px;
+  line-height: 16px;
+}
+.stage-no {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--faint);
+  border-radius: 50%;
+  font: 500 11px/1 var(--title-font);
+}
+.stage-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stage.done { color: var(--muted); }
+.stage.done .stage-no { border-color: transparent; background: var(--chip-bg); color: var(--muted); }
+/* the current step is Gmail's filled chip: the Compose button's colours */
+.stage[aria-current] { color: var(--compose-ink); background: var(--compose); font-weight: 500; }
+.stage[aria-current] .stage-no { border-color: transparent; background: var(--compose-ink); color: var(--compose); }
+/* under ~640 px (a side panel is 320–400) the steps not under way keep their number only */
+@media (max-width: 639px) {
+  .stage:not([aria-current]) { flex: 0 0 auto; }
+  .stage:not([aria-current]) .stage-label { display: none; }
+}
+.next { margin: 0; padding: 0 4px; color: var(--muted); font-size: 12px; line-height: 16px; }
+
 /* ---------------------------------------------- mirroring Gmail's own filter dialog */
 
 /* the filter line drawn like Gmail's search box: its colour, its rounding, its height */
@@ -139,6 +179,25 @@ button { font: inherit; border-radius: 0; }
 .mirror > .unlink { flex: 0 0 auto; }
 
 .mirror-would .would { color: var(--muted); margin-right: 6px; }
+
+/* what the ticked actions would do: a row per action, a bar of changed vs already there */
+.effects { display: flex; flex-direction: column; gap: 10px; margin: 10px 0 8px; }
+.effect-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.effect-what { font-weight: 500; }
+.effect.bad .effect-what { color: var(--danger); }
+.effect.risk .effect-what { color: var(--amber); }
+.effect.info .effect-what { color: var(--muted); font-weight: 400; }
+.effect-n { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.effect-bar { height: 6px; margin-top: 4px; border-radius: 3px; background: var(--chip-bg); overflow: hidden; }
+.effect-fill { height: 100%; min-width: 2px; border-radius: 3px; background: var(--accent); }
+.effect.bad .effect-fill { background: var(--danger); }
+.effect.risk .effect-fill { background: var(--amber); }
+.effect-note { display: block; margin-top: 2px; color: var(--faint); font-size: 12px; line-height: 16px; }
+/* per message: what would happen to this one */
+.mark.outcome { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--bg)); font-weight: 500; }
+.mark.outcome.bad { color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, var(--bg)); }
+.mark.outcome.risk { color: var(--amber); background: color-mix(in srgb, var(--amber) 14%, var(--bg)); }
+.mark.outcome.same { color: var(--muted); background: var(--chip-bg); font-weight: 400; }
 .warn { margin: 6px 0 0; color: var(--amber); }
 
 /* ------------------------------------------------------------------ form */

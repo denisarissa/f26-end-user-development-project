@@ -54,6 +54,13 @@ then mark three messages *must* and one *must not* and keep editing.
 
 ## 2. The panel, block by block
 
+**The steps** (at the top) say where you are on the way to a filter and what to do next,
+in plain words: *Write the filter in Gmail* → *Check what it catches* → *Pick what Gmail
+should do* → *See what will happen*. The current step is read off Gmail's dialog (nothing
+open, the criteria screen, the actions screen with nothing or something ticked); the panel
+never does any of it itself. Every block has a **?** that says how its numbers are
+computed and why it is there.
+
 **The filter line** (under the header) is the filter being previewed, in Gmail's notation —
 `from:nordlys faktura has:attachment`. *Gmail's filter dialog:* means it is following the
 dialog live; *Gmail's dialog is closed — last filter:* means the numbers are still about the
@@ -77,15 +84,21 @@ within and Search are search options, not filter criteria — Gmail drops both w
 *Create filter* — so whenever one is set the panel also says what the filter alone would
 catch (*as a filter: 480*).
 
-**Gmail would** (only on the second, actions screen of Gmail's dialog): the actions you
-ticked as chips (*skip inbox · label Faktury · trash*; trash red, forward and archive amber),
+**What will happen** (only on the second, actions screen of Gmail's dialog): one row per
+ticked action with a bar — how many of the caught messages would change state and how many
+are already there (*412 of 412 leave the inbox*, *380 get the label “Faktury” · 32 already
+have it — no change for them*), red for what disappears or cannot be undone (trash,
+forward), amber for what hides or alters mail (skip inbox, mark read); whether the filter
+applies to new mail only or, as ticked, to the existing messages too; and on every caught
+message below its own *→ Trash*, *→ Faktury*, *→ leaves inbox* marks, or *no change*.
+Also: the actions you ticked as chips (*skip inbox · label Faktury · trash*; trash red, forward and archive amber),
 Gmail's own "also apply to N matching" number next to mail-E's (when they differ: the dump
 may lag Gmail, and mail-E folds diacritics and ignores Cc), and one amber sentence per risky
 action: *would trash 17 that look like receipts / unread from a human / from a contact*,
 *would hide N unread from a human* (skip inbox), *would forward N from a contact and N list
 messages*, *would mark N unread messages read*.
 
-**Hints** — plain sentences, each only when it applies:
+**Things to check** — plain sentences, each only when it applies:
 
 - *Nothing matches — "X" is where it drops to 0*, with the nearest senders or words that do
   occur;
@@ -104,15 +117,16 @@ messages*, *would mark N unread messages read*.
   lower-case `or` is a plain word; Chats/Spam/Trash always count 0 (they are not in the
   dump), *anywhere* counts as All Mail.
 
-**Test cases** — the verification half, and the reason the panel exists (course note §2,
-*Verdict*). Every listed message carries *must* / *must not*; mark some, and the verdict line
-(*3 of 4 expectations met — 1 missed, 0 unwanted*) re-runs on every keystroke, each case
-marked *met*, *missed* or *unwanted*. Press a pressed button to unmark; *clear all* empties
+**Check with examples** — the verification half, and the reason the panel exists (course
+note §2, *Verdict*). Every listed message carries *must* / *must not*; mark some, and the verdict line
+(*3 of 4 examples as expected — 1 should match but don't, 0 match but shouldn't*) re-runs on
+every keystroke, each case marked *as expected*, *should match, doesn't* or *shouldn't match,
+does*. Press a pressed button to unmark; *clear all* empties
 the list. Cases persist in the panel's `localStorage` across edits and sessions, keyed by
 message id — after regenerating or swapping the mailbox they show as *not in the dump*. The
 server reads the first 200.
 
-**Clashes with your filters** — every existing filter that also acts on the matched mail:
+**Overlaps with your other filters** — every existing filter that also acts on the matched mail:
 *"Faktury" also acts on 38 of these*, its criteria in Gmail's notation, its actions as chips,
 and how the two sets sit — *that is 9 % of what "Faktury" catches*, *everything this filter
 catches is already handled by "Faktury"*, *this filter covers all of "Old"* — and, once
@@ -125,18 +139,18 @@ acts on the same mail, contradictions first (the first 50), with both criteria l
 filters filing into one label can be told apart. On the demo these are the ten sample
 filters; with no filters loaded the panel says where to put an export.
 
-**Breakdown** (folded open): the funnel, `3 862 → 900 → 412`, one number per filled field in
-form order — the same reading as `funnelNow` in the app: which field narrowed what; *without
-one criterion* (the near misses per field); the tab categories of the matched mail; risk
+**Where the numbers come from** (folded open): *Field by field*, the funnel, `3 862 → 900 → 412`, one number per filled field in
+form order — the same reading as `funnelNow` in the app: which field narrowed what; *if you
+dropped one field* (the near misses per field); the tab categories of the matched mail; risk
 chips over the matched set — *unread from a human*, *looks like a receipt*, *looks like a
 booking*, *from a contact* in amber, mailing list / auto-generated / starred / unread in grey
 (the action-independent flags of the app's `risk.ts`); and the top senders with their
 addresses.
 
-**Near misses** (from two criteria up): the newest 10 messages failing exactly one
+**Almost caught** (from two criteria up): the newest 10 messages failing exactly one
 criterion, each saying which — the mail a small edit would pull in.
 
-**The sample**: the newest 50 matches (*Newest 50 of 412*), each with sender, date, subject,
+**What it catches**: the newest 50 matches (*Newest 50 of 412*), each with sender, date, subject,
 unread/starred/attachment and risk marks, and a link into Gmail (meaningful only for your own
 dump — the demo's ids are not in anyone's Gmail).
 

@@ -146,11 +146,12 @@ const HELP = {
   rate: `Share = matches ÷ messages in the dump. ~N/week = matches in the dump's last 13 weeks ÷ 13: a filter acts on new mail only, so the rate, not the total, says how much it will touch. Search vs filter: Gmail drops Date within and Search when the filter is created, so when either is set the panel also counts the filter alone. ms is the server's time — the whole mailbox is scanned per keystroke.`,
   hints: `Each sentence is read off counts the server already returned, and appears only when it applies: the criterion that drops the count to 0 (with the nearest senders or words that do exist), a filter catching a quarter of the mailbox, a criterion that narrows nothing, what one dropped criterion would add, a last match months old, conversations a filter would split, hits only in the body, other word forms nothing stems, and the traps people read wrong — several words in Doesn't have, a comma meaning OR, lower-case or. Purpose: make the unexpected noticeable instead of relying on the user as the oracle — end users accept wrong values as correct more often than the reverse (Phalgune et al., §2.2) and misread trigger-action rules in known ways (Brackenbury et al.).`,
   testcases: `Expected-outcome testing in the WYSIWYT tradition (§2.2): mark a message must or must not match, and on every edit the server re-evaluates each case; the verdict line counts met, missed (a must that no longer matches) and unwanted (a must-not that does). Cases live in the panel's localStorage keyed by message id — they persist across edits and sessions, not per filter; clear all resets them. Pairing live feedback with the user's own expectations is what the spreadsheet studies found overconfidence needs (Rothermel et al., §2.3).`,
-  gmailwould: `On Gmail's actions screen the content script reads the ticked actions and Gmail's own "also apply to N matching conversations" count. mail-E's count sits beside it; they differ when the dump lags Gmail, and because mail-E folds diacritics and ignores Cc — two honest counts of two slightly different mailboxes. The amber sentences are the app's action-aware risk flags: destructive actions (trash, skip inbox, mark read) against mail that looks like it should survive them, outward ones (forward) against private and list mail. Feedback about outcomes before activation, nothing executed (§2.4).`,
+  effects: `Once Gmail's actions are ticked, every action gets a row: how many of the caught messages would change state and how many are already there (archived, read, starred, labelled, in that tab), computed per message on the server from the dump's labels and flags. Trash and forward touch every message — trash is recoverable for 30 days, a forwarded copy never — so they are red; what hides or alters mail is amber. Each caught message below carries its own "→" marks or "no change". This is the effect plan the smart-home previews give (FORTNIoT, §2.2): what the rule will do, before it is enabled, with nothing executed.`,
+  steps: `The four steps are read off Gmail's dialog: nothing open or typed (1), the criteria screen (2), the actions screen with nothing ticked (3), with actions ticked (4). The sentence says what to do next in Gmail; the panel itself never does any of it. Why: end users rarely test on their own and skip features that demand attention (Ko et al., §2.2–2.3), so the test bench proposes the next check instead of waiting to be asked.`,
   clashes: `Your filter export (filters.xml) is parsed into rules: Gmail's criteria mapped onto the same Match the preview uses, plus an action list, and each rule's match set is precomputed at start. A clash is a set intersection with the current matches; the note says how the two sets sit — inside, covers, or a share. Contradictions are named by the rules module: one trashes what the other labels, two categories for one message, important vs not important, two forward addresses. Gmail never shows this, and no tool in §2.4 does.`,
   yourfilters: `Every exported filter with what it catches in the dump today. "catches nothing" is a dead rule; "—" means nothing of it could be translated; "approximated" means Gmail operators outside the modelled subset (list:, is:, older_than:, in:, filename:…) were dropped — hover for which — so its count is a translation, not Gmail's answer. Below: pairs of your own filters acting on the same mail, contradictions first. Filter-set health: the global view users never get from per-rule editors.`,
   breakdown: `The numbers behind the count — the data the hints are read off: the funnel, near-miss counts per criterion, Gmail tabs, risk flags and top senders.`,
-  funnel: `The criteria applied one after another in Gmail's form order: each number is what survives up to that field, so a step that changes nothing is a criterion that narrows nothing. Order-dependent by design, the way Gmail lists the rows; "Without one criterion" is the order-independent view of the same question.`,
+  funnel: `The criteria applied one after another in Gmail's form order: each number is what survives up to that field, so a step that changes nothing is a criterion that narrows nothing. Order-dependent by design, the way Gmail lists the rows; "If you dropped one field" is the order-independent view of the same question.`,
   without: `For each criterion, how many more messages would match if just that one were dropped — the near-miss count per field. From two criteria up only: with one criterion every other message is a "near miss", which is noise that looks like a finding.`,
   categories: `The Gmail tab — Primary, Promotions, Social, Updates, Forums — of each matched message, as recorded in the dump (asked for separately, the way the web client searches category:).`,
   risks: `Action-independent flags from the app's risk model, precomputed per message: unread from a human, looks like a receipt (order, receipt, invoice, faktura…), looks like a booking, from a contact (someone you have written to), mailing list (List-Unsubscribe), auto-generated (Auto-Submitted, no-reply), starred, unread. Amber marks the mail a destructive action would hurt; on the actions screen these become the "would trash N that look like receipts" sentences.`,
@@ -282,7 +283,42 @@ function applyMirror(match) {
  * whether Gmail's dialog is open right now. The panel has no fields, so with the dialog
  * closed the last mirrored filter stays — the numbers are still about something.
  */
+
+// ------------------------------------------------------------- the guided path
+
+// Four steps, read off the mirror; the sentence under the strip says what to do next, in
+// plain words. The panel never does any of it — Gmail's own dialog and its Create filter
+// button do; the panel only shows what each step would mean.
+const STEPS = ['Write the filter in Gmail', 'Check what it catches', 'Pick what Gmail should do', 'See what will happen']
+const NEXT = {
+  1: "Open Gmail's search options (▾ in the search box) or Settings → Filters → Create a new filter, and type what the filter should look for. This panel follows every keystroke and never changes anything in Gmail.",
+  2: "Look at the count and the messages it catches. Wrong ones in the list, or missing ones under “Almost caught”? Change the fields in Gmail. Press must / must not on a few messages — they are checked again after every change. When it looks right, click Create filter in Gmail to pick what it should do.",
+  3: "Tick what Gmail should do with these messages. The panel then shows, message by message, what would change and what could go wrong — before anything happens.",
+  4: "This is what Gmail will do once you click Create filter — nothing has happened yet. Read the red and amber lines first: they are the changes you cannot undo or might not want.",
+}
+function currentStep() {
+  const m = state.mirror
+  if (!m) return Object.keys(readMatch()).length ? 2 : 1
+  if (m.screen !== 'actions') return 2
+  return mirrorActionList(m.actions || {}).length ? 4 : 3
+}
+function renderSteps() {
+  const box = $('steps')
+  const now = currentStep()
+  const strip = el('ol', 'stepper')
+  STEPS.forEach((label, i) => {
+    const li = el('li', 'stage' + (i + 1 < now ? ' done' : ''))
+    if (i + 1 === now) li.setAttribute('aria-current', 'step')
+    li.append(el('span', 'stage-no', String(i + 1)), el('span', 'stage-label', label))
+    strip.append(li)
+  })
+  const next = el('p', 'next', NEXT[now])
+  next.append(help('steps'))
+  box.replaceChildren(strip, next)
+}
+
 function renderBanner() {
+  renderSteps()
   const m = state.mirror
   const box = $('mirror')
   box.replaceChildren()
@@ -672,7 +708,7 @@ function summaryBlock(r) {
   const box = el('div')
   const head = el('div', 'summary')
   head.setAttribute('aria-live', 'polite')
-  head.append(el('span', 'count', nf.format(r.count)), el('span', 'count-label', 'messages match'), help('count'))
+  head.append(el('span', 'count', nf.format(r.count)), el('span', 'count-label', 'messages would be caught'), help('count'))
   box.append(head)
   const perWeek = r.rate?.perWeek
   const rate = perWeek == null ? '' : ' · ~' + (perWeek >= 10 ? Math.round(perWeek) : perWeek) + '/week lately'
@@ -686,7 +722,7 @@ function summaryBlock(r) {
       : el('p', 'warn', 'as a filter: ' + nf.format(r.filterCount) + ' — Gmail keeps neither Date nor Search in a filter'))
   }
   if (!r.funnel || r.funnel.length === 0) {
-    box.append(el('p', 'hint', 'No criteria yet — everything matches. Fill a field above to narrow it.'))
+    box.append(el('p', 'hint', "Nothing typed yet, so every message would be caught. Fill in a field in Gmail's dialog to narrow it."))
   }
   return box
 }
@@ -764,7 +800,7 @@ function hintsBlock(r) {
   const box = el('div', 'block')
   const list = el('ul', 'hints')
   for (const [kind, text] of items) list.append(el('li', 'hint-item ' + kind, text))
-  box.append(blockTitle('Hints', 'hints'), list)
+  box.append(blockTitle('Things to check', 'hints'), list)
   return box
 }
 
@@ -807,13 +843,15 @@ function expectButtons(id) {
   return box
 }
 
+const VERDICT_TEXT = { met: 'as expected', missed: "should match, doesn't", unwanted: "shouldn't match, does" }
+
 function testCasesBlock(r) {
   const box = el('div', 'block')
-  const title = blockTitle('Test cases', 'testcases')
+  const title = blockTitle('Check with examples', 'testcases')
   box.append(title)
   const ids = expectIds()
   if (!ids.length) {
-    box.append(el('p', 'hint', 'Mark a message below as must or must not match — the verdict re-runs on every keystroke.'))
+    box.append(el('p', 'hint', 'Pick a few messages below and press must or must not. Each time you change the filter, the panel checks them again and tells you which still hold.'))
     return box
   }
   const clear = el('button', 'unlink', 'clear all')
@@ -842,18 +880,18 @@ function testCasesBlock(r) {
     const want = state.expect[id] === 'must'
     const verdict = want === !!m.matched ? 'met' : want ? 'missed' : 'unwanted'
     tally[verdict]++
-    list.append(messageRow(m, [el('span', 'mark ' + verdict, verdict)]))
+    list.append(messageRow(m, [el('span', 'mark ' + verdict, VERDICT_TEXT[verdict])], !!m.matched))
   }
   const off = tally.missed + tally.unwanted
   box.append(el('p', 'verdict' + (off ? ' off' : ''),
-    nf.format(tally.met) + ' of ' + nf.format(ids.length) + ' expectations met — ' + nf.format(tally.missed) + ' missed, ' +
-    nf.format(tally.unwanted) + ' unwanted' + (tally.gone ? ', ' + nf.format(tally.gone) + ' not in the dump' : '')), list)
+    nf.format(tally.met) + ' of ' + nf.format(ids.length) + ' examples as expected — ' + nf.format(tally.missed) + " should match but don't, " +
+    nf.format(tally.unwanted) + " match but shouldn't" + (tally.gone ? ', ' + nf.format(tally.gone) + ' not in the dump' : '')), list)
   return box
 }
 
 function funnelBlock(r) {
   const box = el('div', 'block')
-  box.append(blockTitle('Funnel', 'funnel'))
+  box.append(blockTitle('Field by field', 'funnel'))
   const line = el('div', 'funnel')
   const step = (n, label) => {
     const s = el('span', 'step')
@@ -875,7 +913,7 @@ function nearMissChips(r) {
   }
   if (!chips.childElementCount) return null
   const box = el('div', 'block')
-  box.append(blockTitle('Without one criterion', 'without'), chips)
+  box.append(blockTitle('If you dropped one field', 'without'), chips)
   return box
 }
 
@@ -899,7 +937,7 @@ function breakdownBlock(r) {
   box.addEventListener('toggle', () => {
     state.breakdownOpen = box.open
   })
-  box.append(blockTitle('Breakdown', 'breakdown', 'summary'), ...parts)
+  box.append(blockTitle('Where the numbers come from', 'breakdown', 'summary'), ...parts)
   return box
 }
 
@@ -907,9 +945,9 @@ function nearMissBlock(r) {
   const rows = r.funnel?.length >= 2 ? r.nearMissSample || [] : []
   if (!rows.length) return null
   const box = el('div', 'block')
-  box.append(blockTitle('Near misses — fail exactly one criterion', 'nearmisses'))
+  box.append(blockTitle('Almost caught — one field away', 'nearmisses'))
   const list = el('div', 'msgs')
-  for (const m of rows) list.append(messageRow(m, [el('span', 'mark risk', 'fails: ' + labelOf(m.failed))]))
+  for (const m of rows) list.append(messageRow(m, [el('span', 'mark risk', 'one field away: ' + labelOf(m.failed))], false))
   box.append(list)
   return box
 }
@@ -922,7 +960,7 @@ function chipsBlock(r) {
   }
   if (!chips.childElementCount) return null
   const box = el('div', 'block')
-  box.append(blockTitle('In the matched mail', 'risks'), chips)
+  box.append(blockTitle('What kind of mail this is', 'risks'), chips)
   return box
 }
 
@@ -972,20 +1010,103 @@ function mirrorDrift() {
   return state.mirror.criteriaLost ? "counted for the last filter read — Gmail's own criteria are not readable on this screen" : null
 }
 
+
+// ------------------------------------------------- what the ticked actions would do
+
+const splitAction = (a) => { const i = a.indexOf(':'); return i < 0 ? [a, ''] : [a.slice(0, i), a.slice(i + 1)] }
+
+// Each action in plain words, and the colour of its bar: red for what disappears (trash)
+// or cannot be undone (forward), amber for what hides or alters mail, the accent otherwise.
+// `done` is the state a message is already in, so the row can say "no change for them".
+const EFFECT = {
+  archive: { text: 'Leave the inbox (still in All Mail)', tone: 'risk', done: 'already out of the inbox' },
+  markRead: { text: 'Marked as read', tone: 'risk', done: 'already read' },
+  star: { text: 'Starred', tone: '', done: 'already starred' },
+  important: { text: 'Marked important', tone: '', done: 'already important' },
+  notImportant: { text: 'Marked not important', tone: '', done: 'already not important' },
+  label: { text: (v) => 'Get the label “' + v + '”', tone: '', done: 'already have it' },
+  category: { text: (v) => 'Moved to the ' + v.charAt(0).toUpperCase() + v.slice(1) + ' tab', tone: '', done: 'already there' },
+  trash: { text: 'Deleted — in Trash for 30 days, then gone', tone: 'bad' },
+  forward: { text: (v) => 'A copy sent to ' + v + ' — cannot be undone', tone: 'bad' },
+  neverSpam: { text: 'Never sent to Spam — changes nothing now, only future mail', tone: 'info' },
+}
+
+/** One action's row: what happens, to how many, a bar of changed vs already-there. */
+function effectRow(e, total) {
+  const [kind, value] = splitAction(e.action)
+  const spec = EFFECT[kind] || { text: kind, tone: '' }
+  const row = el('div', 'effect ' + spec.tone)
+  row.dataset.action = e.action
+  const head = el('div', 'effect-head')
+  head.append(el('span', 'effect-what', typeof spec.text === 'function' ? spec.text(value) : spec.text))
+  const n = e.changes
+  head.append(el('span', 'effect-n', n == null ? '—' : nf.format(n) + (total ? ' of ' + nf.format(total) : '')))
+  row.append(head)
+  if (n != null && total) {
+    const bar = el('div', 'effect-bar')
+    const fill = el('div', 'effect-fill')
+    fill.style.width = (n / total) * 100 + '%'
+    bar.append(fill)
+    row.append(bar)
+    if (e.unchanged) row.append(el('span', 'effect-note', nf.format(e.unchanged) + ' ' + spec.done + ' — no change for them'))
+  }
+  return row
+}
+
+/** What the ticked actions would do to this one message — “→ Trash”, “→ Faktury” — or “no change”. */
+function outcomeMarks(m) {
+  const mirror = state.mirror
+  if (!mirror || mirror.screen !== 'actions' || !mirror.actions) return []
+  const acts = mirrorActionList(mirror.actions)
+  if (!acts.length) return []
+  const has = (label) => (m.labels || []).some((x) => x.toLowerCase() === label.toLowerCase())
+  const out = []
+  for (const a of acts) {
+    const [kind, value] = splitAction(a)
+    const change =
+      kind === 'trash' ? ['bad', '→ Trash']
+      : kind === 'forward' ? ['bad', '→ copy to ' + value]
+      : kind === 'archive' ? (m.inbox !== false ? ['risk', '→ leaves inbox'] : null)
+      : kind === 'markRead' ? (!m.read ? ['risk', '→ read'] : null)
+      : kind === 'star' ? (!m.starred ? ['', '→ ★'] : null)
+      : kind === 'label' ? (!has(value) ? ['', '→ ' + value] : null)
+      : kind === 'category' ? (m.category !== value ? ['', '→ ' + value + ' tab'] : null)
+      : kind === 'important' ? (!m.important ? ['', '→ important'] : null)
+      : kind === 'notImportant' ? (m.important ? ['', '→ not important'] : null)
+      : null
+    if (change) out.push(el('span', 'mark outcome ' + change[0], change[1]))
+  }
+  if (!out.length) out.push(el('span', 'mark outcome same', 'no change'))
+  return out
+}
+
 function gmailBlock(r) {
   const m = state.mirror
   if (!m || m.screen !== 'actions' || !m.actions) return null
   const box = el('div', 'block mirror-would')
+  box.append(blockTitle('What will happen', 'effects'))
+  const acts = mirrorActionList(m.actions)
+  if (!acts.length) {
+    box.append(el('p', 'note', 'Nothing ticked yet. Tick in Gmail what the filter should do, and this shows what changes for the '
+      + nf.format(r.count) + ' messages it catches.'))
+    return box
+  }
   const line = el('div', 'acts')
   line.append(el('span', 'would', 'Gmail would:'))
-  for (const a of mirrorActionList(m.actions)) line.append(actionChip(a))
-  line.append(help('gmailwould'))
+  for (const a of acts) line.append(actionChip(a))
   box.append(line)
+  // one row per action: how many of the caught messages change, how many already are there
+  const list = el('div', 'effects')
+  for (const e of r.effects || []) list.append(effectRow(e, r.count))
+  if (list.childElementCount) box.append(list)
+  const retro = m.actions.retroactive
+  box.append(el('p', 'note', retro?.checked
+    ? 'Applies to new mail and — as ticked — to the existing messages too. Nothing happens until you click Create filter in Gmail.'
+    : 'Applies to new mail only. To apply it to the existing messages as well, tick “Also apply filter to matching conversations” in Gmail. Nothing happens until you click Create filter.'))
 
   const drift = mirrorDrift()
-  if (drift) box.append(el('p', 'hint', 'the numbers below are ' + drift))
+  if (drift) box.append(el('p', 'hint', 'the numbers here are ' + drift))
 
-  const retro = m.actions.retroactive
   if (retro && typeof retro.count === 'number') {
     box.append(el('p', 'sub', 'Gmail counts ' + nf.format(retro.count) + ' matching · mail-E counts ' + nf.format(r.count)))
     // Two honest counts of two slightly different mailboxes — neither one is the wrong one.
@@ -1145,7 +1266,7 @@ function collisionsBlock(r) {
     )
   }
   const box = el('div', 'block')
-  box.append(blockTitle('Clashes with your filters', 'clashes'))
+  box.append(blockTitle('Overlaps with your other filters', 'clashes'))
   const hits = r.collisions || []
   if (!hits.length) {
     box.append(el('p', 'hint', 'No overlap with your filters.'))
@@ -1240,7 +1361,7 @@ function sendersBlock(r) {
 
 /** One message; `extra` marks lead the chip line. The row is a <div> because it holds the
  *  must / must not buttons, and a button inside an <a> is invalid HTML. */
-function messageRow(m, extra) {
+function messageRow(m, extra, matched = true) {
   const href = gmailLink(m.id)
   const row = el('div', 'msg')
   const link = el(href ? 'a' : 'span', 'msg-link')
@@ -1256,6 +1377,7 @@ function messageRow(m, extra) {
 
   const marks = el('span', 'msg-marks')
   for (const x of extra || []) marks.append(x)
+  if (matched) for (const x of outcomeMarks(m)) marks.append(x)
   const want = state.expect[m.id]
   if (want) marks.append(el('span', 'mark expect-set', want === 'must' ? 'must match' : 'must not match'))
   if (!m.read) marks.append(el('span', 'mark unread', 'unread'))
@@ -1275,9 +1397,9 @@ function sampleBlock(r) {
   const sample = r.sample || []
   if (!sample.length) return null
   const box = el('div', 'block')
-  const shown = sample.length < r.count ? 'Newest ' + nf.format(sample.length) + ' of ' + nf.format(r.count) : 'All ' + nf.format(sample.length)
+  const shown = 'What it catches · ' + (sample.length < r.count ? 'newest ' + nf.format(sample.length) + ' of ' + nf.format(r.count) : 'all ' + nf.format(sample.length))
   box.append(blockTitle(shown, 'sample'))
-  const list = el('div', 'msgs')
+  const list = el('div', 'msgs sample')
   for (const m of sample) list.append(messageRow(m))
   box.append(list)
   return box

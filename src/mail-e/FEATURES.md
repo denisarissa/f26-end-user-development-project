@@ -7,7 +7,8 @@ mail-E is a Chrome side panel for Gmail's own *search options / Create filter* d
 **Live preview, per keystroke**
 - Count and share of the mailbox, the newest matches (linking into Gmail), the funnel (how much each criterion narrowed), top senders, category breakdown.
 - Reads all nine rows of Gmail's dialog; says what the *filter* keeps when Gmail drops *Date within* / *Search in* at Create filter (search-vs-filter count).
-- On the actions screen: the actions you ticked, Gmail's own "also apply to N" next to mail-E's count, and action-aware warnings (*would trash 17 that look like receipts*, *would forward 3 from a contact*).
+- On the actions screen, **what will happen**: a row per ticked action with how many caught messages change state and how many already are there (*14 leave the inbox · 3 already out*, *9 get the label Finance · 2 already have it*), red for trash and forward, and a *→ Trash* / *→ Finance* / *no change* mark on every caught message; whether it applies to new mail only or to the existing messages too; Gmail's own "also apply to N" next to mail-E's count; action-aware warnings (*would trash 17 that look like receipts*, *would forward 3 from a contact*).
+- A four-step strip with a next-step sentence in plain words, and a **?** on every block explaining how it is computed and why.
 
 **Verification (the EUD testing-and-verification part)**
 - **Test cases**: mark any listed message *must* / *must not* match; the verdict (*3 of 4 met — 1 missed, 0 unwanted*) re-runs on every edit and persists across edits.
@@ -30,7 +31,7 @@ Message and thread ids · sender name and address · recipients (To, Cc) · subj
 1. **Expectation suites as first-class programs** — test cases kept per filter, re-run when the mailbox grows; coverage of *effects* (label / archive / trash / forward), not just matches — the study's verdict bar, in the real tool.
 2. **Why-not and repair** — for a near miss, the one criterion it fails and the smallest edit that would include it; from must / must-not sets, candidate filters synthesised and ranked by precision/recall on the mailbox (example-based authoring: "pick three messages, get a filter").
 3. **Backtesting over time** — "had this filter existed since March": matches per week, first/last, what else would have been affected; the retroactive-apply preview Gmail only shows as a number.
-4. **Effect plan, not match list** — *14 archived · 3 trashed · 9 labelled Finance · 4 of them starred*, with *no change* for mail already in that state and irreversible actions (forward) called out.
+4. **Effect plan over time** — the per-action plan exists; what is missing is the clock: *had this filter existed since March*, and the thread view below.
 5. **Thread semantics** — filters act on messages, Gmail shows conversations: which conversations get split, which of your own replies get caught, which unanswered threads get hidden.
 6. **Filter-set lint** — shadowed and redundant filters, catch-alls, duplicate forwards, rules that have not fired in a year, the closest existing filter to the one being written ("edit that one instead").
 7. **Rules from habits** — senders you always archive or label by hand, labels applied manually that a filter could apply: suggested filters with the evidence (the messages), accepted or declined by the user.

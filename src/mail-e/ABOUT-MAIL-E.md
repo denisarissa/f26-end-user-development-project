@@ -43,7 +43,7 @@ their own. The user is the only audience; nothing leaves the machine.
 
 **Not the Lookahead simulator.** There is no clock, no timeline, no pending timers, no
 "after 15 days", no hidden next month, no gold intents, no scoring. It answers *what matches
-now*, not *what would happen*. Families A–H, the clock anchor, retroactivity as a
+now* and *what the ticked actions would do to it*, not *what would happen over time*. Families A–H, the clock anchor, retroactivity as a
 consequence, the four-lane preview, the approval queue — all of that is the app, not this.
 
 **Not the study tool.** The study runs on a constructed mailbox with seeded faults, in a
