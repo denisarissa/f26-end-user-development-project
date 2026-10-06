@@ -133,6 +133,70 @@ function gmailLink(id) {
   }
 }
 
+// ------------------------------------------------------------------ help ("?")
+
+// What each block is, how its numbers are computed, and why it is in a filter test bench —
+// one "?" per block, read on hover or focus. The EUD references are the report's
+// (Background §2): expected-outcome testing (WYSIWYT), oracle mistakes, liveness,
+// trigger-action bug classes, rule previews before activation.
+const HELP = {
+  dump: `Every number here comes from a local SQLite copy of a mailbox — mail.db, dumped read-only over IMAP with BODY.PEEK (nothing is marked read, nothing written back), or demo.db, a synthetic mailbox of the same shape. The panel never reads Gmail's own list and never writes to Gmail, so a filter can be tested before it exists: feedback before activation, with no side effects (§2.4). The colours are Gmail's own, read off a screenshot of the tab and its DOM, so the test bench reads as part of the editor people already use (hover the line for the sampled colours).`,
+  mirror: `The panel has no fields of its own. A content script reads Gmail's search-options / Create-filter dialog — its nine rows, found by class, label text or row order — and sends a snapshot on every keystroke; on the actions screen it reads the #create-filter hash Gmail itself wrote. Keeping the editor Gmail's own is deliberate: users already know it, so a change in rule correctness is attributable to the preview, not to a new way of writing rules (§2.4), and Gmail's own "matching messages" search is the natural baseline.`,
+  count: `On every edit (debounced ~0.2 s) the mirrored criteria go to the local server, whose matcher is a function-by-function port of the app's query/match semantics: words, OR, {a b}, "phrases", -term, from:/to:/subject: scopes; diacritics folded (zamówienie = zamowienie), nothing stemmed, To: is To only. The count is the live feedback of §2.3 — Tanimoto's level 3: every edit yields new feedback without a run being asked for — which keeps the cost of testing near zero.`,
+  rate: `Share = matches ÷ messages in the dump. ~N/week = matches in the dump's last 13 weeks ÷ 13: a filter acts on new mail only, so the rate, not the total, says how much it will touch. Search vs filter: Gmail drops Date within and Search when the filter is created, so when either is set the panel also counts the filter alone. ms is the server's time — the whole mailbox is scanned per keystroke.`,
+  hints: `Each sentence is read off counts the server already returned, and appears only when it applies: the criterion that drops the count to 0 (with the nearest senders or words that do exist), a filter catching a quarter of the mailbox, a criterion that narrows nothing, what one dropped criterion would add, a last match months old, conversations a filter would split, hits only in the body, other word forms nothing stems, and the traps people read wrong — several words in Doesn't have, a comma meaning OR, lower-case or. Purpose: make the unexpected noticeable instead of relying on the user as the oracle — end users accept wrong values as correct more often than the reverse (Phalgune et al., §2.2) and misread trigger-action rules in known ways (Brackenbury et al.).`,
+  testcases: `Expected-outcome testing in the WYSIWYT tradition (§2.2): mark a message must or must not match, and on every edit the server re-evaluates each case; the verdict line counts met, missed (a must that no longer matches) and unwanted (a must-not that does). Cases live in the panel's localStorage keyed by message id — they persist across edits and sessions, not per filter; clear all resets them. Pairing live feedback with the user's own expectations is what the spreadsheet studies found overconfidence needs (Rothermel et al., §2.3).`,
+  gmailwould: `On Gmail's actions screen the content script reads the ticked actions and Gmail's own "also apply to N matching conversations" count. mail-E's count sits beside it; they differ when the dump lags Gmail, and because mail-E folds diacritics and ignores Cc — two honest counts of two slightly different mailboxes. The amber sentences are the app's action-aware risk flags: destructive actions (trash, skip inbox, mark read) against mail that looks like it should survive them, outward ones (forward) against private and list mail. Feedback about outcomes before activation, nothing executed (§2.4).`,
+  clashes: `Your filter export (filters.xml) is parsed into rules: Gmail's criteria mapped onto the same Match the preview uses, plus an action list, and each rule's match set is precomputed at start. A clash is a set intersection with the current matches; the note says how the two sets sit — inside, covers, or a share. Contradictions are named by the rules module: one trashes what the other labels, two categories for one message, important vs not important, two forward addresses. Gmail never shows this, and no tool in §2.4 does.`,
+  yourfilters: `Every exported filter with what it catches in the dump today. "catches nothing" is a dead rule; "—" means nothing of it could be translated; "approximated" means Gmail operators outside the modelled subset (list:, is:, older_than:, in:, filename:…) were dropped — hover for which — so its count is a translation, not Gmail's answer. Below: pairs of your own filters acting on the same mail, contradictions first. Filter-set health: the global view users never get from per-rule editors.`,
+  breakdown: `The numbers behind the count — the data the hints are read off: the funnel, near-miss counts per criterion, Gmail tabs, risk flags and top senders.`,
+  funnel: `The criteria applied one after another in Gmail's form order: each number is what survives up to that field, so a step that changes nothing is a criterion that narrows nothing. Order-dependent by design, the way Gmail lists the rows; "Without one criterion" is the order-independent view of the same question.`,
+  without: `For each criterion, how many more messages would match if just that one were dropped — the near-miss count per field. From two criteria up only: with one criterion every other message is a "near miss", which is noise that looks like a finding.`,
+  categories: `The Gmail tab — Primary, Promotions, Social, Updates, Forums — of each matched message, as recorded in the dump (asked for separately, the way the web client searches category:).`,
+  risks: `Action-independent flags from the app's risk model, precomputed per message: unread from a human, looks like a receipt (order, receipt, invoice, faktura…), looks like a booking, from a contact (someone you have written to), mailing list (List-Unsubscribe), auto-generated (Auto-Submitted, no-reply), starred, unread. Amber marks the mail a destructive action would hurt; on the actions screen these become the "would trash N that look like receipts" sentences.`,
+  senders: `Senders of the matched mail by count, with the address: a From: rule is written against the address, and one display name can hide several of them.`,
+  nearmisses: `The newest messages that fail exactly one criterion, each saying which — the mail a small edit would pull in. A why-not view: it shows an edit's effect before the edit is made, per message, in the spirit of the program-difference views of TapDiff (§2.2).`,
+  sample: `The newest matches (up to 50) with sender, date, subject, state and risk marks, and a link into Gmail — meaningful on your own dump; the demo's ids are nobody's. Unread rows are bold and read rows tinted, as in Gmail's own list. The must / must-not buttons on every row are where test cases are made: a listed message is one click from being an expectation.`,
+}
+
+/** A "?" that explains, on hover or focus, how a block is computed and why it is there. */
+function help(key) {
+  const b = el('button', 'help', '?')
+  b.type = 'button'
+  b.dataset.tip = HELP[key]
+  b.setAttribute('aria-label', 'How this works')
+  return b
+}
+
+/** A block title with its "?". */
+function blockTitle(text, key, tag = 'p') {
+  const p = el(tag, 'block-title', text)
+  if (key) p.append(help(key))
+  return p
+}
+
+// One tooltip for every "?", positioned below the icon (above when there is no room),
+// kept inside the panel's width. Hover and keyboard focus both show it.
+const tip = el('div', 'tip')
+tip.hidden = true
+document.body.append(tip)
+function showTip(target) {
+  tip.textContent = target.dataset.tip || ''
+  tip.hidden = false
+  const r = target.getBoundingClientRect()
+  const left = Math.max(8, Math.min(r.left - 8, innerWidth - tip.offsetWidth - 8))
+  const below = r.bottom + 6
+  const top = below + tip.offsetHeight > innerHeight ? r.top - 6 - tip.offsetHeight : below
+  tip.style.left = left + 'px'
+  tip.style.top = Math.max(8, top) + 'px'
+}
+for (const [on, off] of [['mouseover', 'mouseout'], ['focusin', 'focusout']]) {
+  document.addEventListener(on, (e) => { const t = e.target.closest?.('.help'); if (t) showTip(t) })
+  document.addEventListener(off, (e) => { if (e.target.closest?.('.help')) tip.hidden = true })
+}
+// a "?" inside a <summary> must not fold the block it explains
+document.addEventListener('click', (e) => { if (e.target.closest?.('.help')) { e.preventDefault(); e.stopPropagation() } })
+
 // ------------------------------------------------------------------ reading the form
 
 function readMatch() {
@@ -228,7 +292,7 @@ function renderBanner() {
     box.append(el('span', null,
       state.gmail === 'no-tab' ? 'No Gmail tab open — open mail.google.com in this window.'
       : state.gmail === 'no-script' ? "A Gmail tab is open but mail-E is not running in it — reload the Gmail tab (an extension reload takes the content script out of it)."
-      : "No filter yet — open Gmail's search options (▾ in the search box) or Create filter; the panel follows what you type."))
+      : "No filter yet — open Gmail's search options (▾ in the search box) or Create filter; the panel follows what you type."), help('mirror'))
     return
   }
   box.append(el('span', null, !m ? "Gmail's dialog is closed — last filter:"
@@ -236,7 +300,7 @@ function renderBanner() {
     : "Gmail's filter dialog:"))
   const line = el('span', 'mirror-criteria', criteria)
   line.title = criteria
-  box.append(line)
+  box.append(line, help('mirror'))
 }
 
 function onSnapshot(snap) {
@@ -571,6 +635,7 @@ function renderDump() {
   $('dump').textContent = nf.format(s.total) + ' messages · ' + s.from + ' → ' + s.to + ' · ' + nf.format(s.contacts) + ' contacts'
     + (state.themeSource ? ' · theme from ' + state.themeSource : '') + version
   $('dump').title = state.themeDetail || ''
+  $('dump').append(' ', help('dump'))
   // Chrome can withhold <all_urls> ("site access: on click"), and then the screenshot
   // fails with its activeTab wording. permissions.request lifts a withheld host
   // permission — from a click, so it is a button, not an automatic retry.
@@ -607,11 +672,13 @@ function summaryBlock(r) {
   const box = el('div')
   const head = el('div', 'summary')
   head.setAttribute('aria-live', 'polite')
-  head.append(el('span', 'count', nf.format(r.count)), el('span', 'count-label', 'messages match'))
+  head.append(el('span', 'count', nf.format(r.count)), el('span', 'count-label', 'messages match'), help('count'))
   box.append(head)
   const perWeek = r.rate?.perWeek
   const rate = perWeek == null ? '' : ' · ~' + (perWeek >= 10 ? Math.round(perWeek) : perWeek) + '/week lately'
-  box.append(el('p', 'sub', pct(r.count, r.total) + ' of ' + nf.format(r.total) + rate + ' · ' + r.ms + ' ms'))
+  const sub = el('p', 'sub', pct(r.count, r.total) + ' of ' + nf.format(r.total) + rate + ' · ' + r.ms + ' ms')
+  sub.append(help('rate'))
+  box.append(sub)
   // Date within and Search narrow the search, never the filter: say what the filter gets
   if (r.filterCount != null) {
     box.append(r.filterCount === r.count
@@ -697,7 +764,7 @@ function hintsBlock(r) {
   const box = el('div', 'block')
   const list = el('ul', 'hints')
   for (const [kind, text] of items) list.append(el('li', 'hint-item ' + kind, text))
-  box.append(el('p', 'block-title', 'Hints'), list)
+  box.append(blockTitle('Hints', 'hints'), list)
   return box
 }
 
@@ -742,7 +809,7 @@ function expectButtons(id) {
 
 function testCasesBlock(r) {
   const box = el('div', 'block')
-  const title = el('p', 'block-title', 'Test cases')
+  const title = blockTitle('Test cases', 'testcases')
   box.append(title)
   const ids = expectIds()
   if (!ids.length) {
@@ -786,7 +853,7 @@ function testCasesBlock(r) {
 
 function funnelBlock(r) {
   const box = el('div', 'block')
-  box.append(el('p', 'block-title', 'Funnel'))
+  box.append(blockTitle('Funnel', 'funnel'))
   const line = el('div', 'funnel')
   const step = (n, label) => {
     const s = el('span', 'step')
@@ -808,7 +875,7 @@ function nearMissChips(r) {
   }
   if (!chips.childElementCount) return null
   const box = el('div', 'block')
-  box.append(el('p', 'block-title', 'Without one criterion'), chips)
+  box.append(blockTitle('Without one criterion', 'without'), chips)
   return box
 }
 
@@ -819,7 +886,7 @@ function categoryChips(r) {
   }
   if (!chips.childElementCount) return null
   const box = el('div', 'block')
-  box.append(el('p', 'block-title', 'Categories'), chips)
+  box.append(blockTitle('Categories', 'categories'), chips)
   return box
 }
 
@@ -832,7 +899,7 @@ function breakdownBlock(r) {
   box.addEventListener('toggle', () => {
     state.breakdownOpen = box.open
   })
-  box.append(el('summary', 'block-title', 'Breakdown'), ...parts)
+  box.append(blockTitle('Breakdown', 'breakdown', 'summary'), ...parts)
   return box
 }
 
@@ -840,7 +907,7 @@ function nearMissBlock(r) {
   const rows = r.funnel?.length >= 2 ? r.nearMissSample || [] : []
   if (!rows.length) return null
   const box = el('div', 'block')
-  box.append(el('p', 'block-title', 'Near misses — fail exactly one criterion'))
+  box.append(blockTitle('Near misses — fail exactly one criterion', 'nearmisses'))
   const list = el('div', 'msgs')
   for (const m of rows) list.append(messageRow(m, [el('span', 'mark risk', 'fails: ' + labelOf(m.failed))]))
   box.append(list)
@@ -855,7 +922,7 @@ function chipsBlock(r) {
   }
   if (!chips.childElementCount) return null
   const box = el('div', 'block')
-  box.append(el('p', 'block-title', 'In the matched mail'), chips)
+  box.append(blockTitle('In the matched mail', 'risks'), chips)
   return box
 }
 
@@ -912,6 +979,7 @@ function gmailBlock(r) {
   const line = el('div', 'acts')
   line.append(el('span', 'would', 'Gmail would:'))
   for (const a of mirrorActionList(m.actions)) line.append(actionChip(a))
+  line.append(help('gmailwould'))
   box.append(line)
 
   const drift = mirrorDrift()
@@ -1077,7 +1145,7 @@ function collisionsBlock(r) {
     )
   }
   const box = el('div', 'block')
-  box.append(el('p', 'block-title', 'Clashes with your filters'))
+  box.append(blockTitle('Clashes with your filters', 'clashes'))
   const hits = r.collisions || []
   if (!hits.length) {
     box.append(el('p', 'hint', 'No overlap with your filters.'))
@@ -1102,8 +1170,8 @@ function filtersBlock() {
   })
   const dead = rules.filter((x) => x.total === 0).length
   const contra = contradictions()
-  box.append(el('summary', 'block-title', 'Your filters (' + rules.length + ')' + (dead ? ' · ' + dead + ' dead' : '') +
-    (contra ? ' · ' + contra + ' contradict' : '')))
+  box.append(blockTitle('Your filters (' + rules.length + ')' + (dead ? ' · ' + dead + ' dead' : '') +
+    (contra ? ' · ' + contra + ' contradict' : ''), 'yourfilters', 'summary'))
 
   const list = el('ul', 'rules')
   for (const rule of rules) {
@@ -1155,7 +1223,7 @@ function filtersBlock() {
 function sendersBlock(r) {
   if (!r.bySender || !r.bySender.length) return null
   const box = el('div', 'block')
-  box.append(el('p', 'block-title', 'Top senders'))
+  box.append(blockTitle('Top senders', 'senders'))
   const list = el('ul', 'senders')
   for (const s of r.bySender) {
     const li = el('li', 'sender')
@@ -1208,7 +1276,7 @@ function sampleBlock(r) {
   if (!sample.length) return null
   const box = el('div', 'block')
   const shown = sample.length < r.count ? 'Newest ' + nf.format(sample.length) + ' of ' + nf.format(r.count) : 'All ' + nf.format(sample.length)
-  box.append(el('p', 'block-title', shown))
+  box.append(blockTitle(shown, 'sample'))
   const list = el('div', 'msgs')
   for (const m of sample) list.append(messageRow(m))
   box.append(list)

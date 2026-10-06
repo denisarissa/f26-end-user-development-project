@@ -304,6 +304,40 @@ button { font: inherit; border-radius: 0; }
 
 .note { color: var(--muted); }
 
+/* "?" — how a block is computed and why it is there; the tooltip is Gmail's: ink on paper
+   inverted, 12 px, one for the whole panel, placed by panel.js */
+.help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-left: 6px;
+  padding: 0;
+  border: 1px solid var(--faint);
+  border-radius: 50%;
+  background: none;
+  color: var(--faint);
+  font: 500 10px/1 var(--title-font);
+  vertical-align: 1px;
+  cursor: help;
+}
+.help:hover, .help:focus-visible { color: var(--accent); border-color: var(--accent); outline: none; }
+.tip {
+  position: fixed;
+  z-index: 20;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
 .error { padding: 4px 0; }
 .error p { margin: 0 0 8px; }
 .error p:first-child { color: var(--danger); font-weight: 500; }
