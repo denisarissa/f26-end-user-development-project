@@ -8,8 +8,7 @@
     GET  /stats    what the dump holds: total, date span, categories, labels, contacts,
                    and your own Gmail filters as rules
     GET  /extension/<file>   the panel's own files, so http://127.0.0.1:8765/extension/panel.html
-                   runs the panel outside Chrome's side panel — a secure context, which
-                   the camera (gaze) needs and file:// is not
+                   runs the panel outside Chrome's side panel, as a plain page
     POST /match    {match, exceptions, sample, collisionSample, expect, actions}
                    → count, funnel, flags, senders, sample, collisions, and the
                      verification half: near misses, rate, split threads, test cases
@@ -629,7 +628,7 @@ def default_filters(here=None):
 
 
 def panel_url(port):
-    """The panel served by this server: a secure context, so the camera works here too."""
+    """The panel served by this server, as a plain page."""
     return f"http://127.0.0.1:{port}/extension/panel.html?port={port}"
 
 

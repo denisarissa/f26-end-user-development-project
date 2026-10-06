@@ -19,7 +19,7 @@ mail-E is a Chrome side panel for Gmail's own *search options / Create filter* d
 - Which existing filters also act on the matched mail, how much they overlap, whether one contains the other (*everything this catches is already handled by "Receipts"*), and named contradictions (*one trashes what the other labels*, *categorises as X on one side, Y on the other*).
 - The filter set's own health: dead filters (match nothing), contradicting pairs among them, approximated rules (Gmail operators the engine does not model, shown as such).
 
-**Other**: paints itself in Gmail's theme (read off the page and a screenshot); optional webcam gaze as a study instrument (where on the panel the eyes dwell; a live blob and heatmaps over a screen recording via cursorcam); a read-only IMAP dumper to build the local copy from any Gmail account, and a synthetic-mailbox generator so the tool can be shared without anyone's mail.
+**Other**: paints itself in Gmail's theme (read off the page and a screenshot); a read-only IMAP dumper to build the local copy from any Gmail account, and a synthetic-mailbox generator so the tool can be shared without anyone's mail.
 
 ## The data it has (per message, from a read-only IMAP dump)
 
@@ -35,5 +35,5 @@ Message and thread ids · sender name and address · recipients (To, Cc) · subj
 6. **Filter-set lint** — shadowed and redundant filters, catch-alls, duplicate forwards, rules that have not fired in a year, the closest existing filter to the one being written ("edit that one instead").
 7. **Rules from habits** — senders you always archive or label by hand, labels applied manually that a filter could apply: suggested filters with the evidence (the messages), accepted or declined by the user.
 8. **Honest fidelity reporting** — per filter, where the engine and Gmail disagree (diacritics folding, Cc, operators not modelled) measured on a test account, shown as a divergence note rather than hidden.
-9. **Study instruments** — per-edit logs (iterations, time to first preview, test cases authored, verdict reads, near misses opened), confidence prompts at submit, gaze dwell per block: the RQ1–RQ3 measures of the Verdict design, collected by the same tool participants use.
+9. **Study instruments** — per-edit logs (iterations, time to first preview, test cases authored, verdict reads, near misses opened), confidence prompts at submit: the measures of the Verdict design, collected by the same tool participants use.
 10. **Beyond mail** — the engine is a pure function from items to outcomes over a JSON schema; the same preview/test-case stage fits any trigger-action rule set with a finite corpus (smart-home logs, Slack/Zapier rules), which is the domain-parameterised claim of the project.

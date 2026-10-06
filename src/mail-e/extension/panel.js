@@ -83,8 +83,8 @@ const state = {
   breakdownOpen: true,
   expect: loadExpect(), // {messageId: 'must'|'mustNot'} — the user's test cases
   themeSource: null, // 'the screen' | 'the page' | null (stylesheet default) — shown in the header
+  themeDetail: null, // the sampled colours, as the header line's tooltip
   gmail: null, // after the boot handshake: 'ok' | 'no-tab' | 'no-script' — why nothing may be arriving
-  gazeError: null, // why the camera gaze did not start, shown in the Gaze block
   themeError: null, // why the last screenshot failed — Chrome withholding <all_urls> is the one with a button
   mirror: null, // {open, screen, match, actions, source, criteriaLost} while Gmail's dialog is up
 }
@@ -318,6 +318,13 @@ function scheduleTheme() {
 }
 
 async function refreshTheme() {
+  // The theme is read between dialogs. With Gmail's dialog up, neither sample is Gmail's
+  // theme: the search box turns white and lifts, the dialog covers the list, so the
+  // screenshot's dominant colour and the DOM's surfaces both shift — and the panel would
+  // change colour every time the dialog opens. While it is open the panel keeps the theme
+  // it has; the snapshot that closes the dialog brings a fresh read. Only a panel with no
+  // theme yet (opened onto an already-open dialog) samples through it.
+  if (state.mirror?.open && state.themeSource) return
   state.themeError = null
   const screen = await screenPaper()
   const t = { ...(domTheme || {}) }
@@ -333,7 +340,8 @@ async function refreshTheme() {
     }
   }
   if (!t.paper) return
-  state.themeSource = (screen ? 'the screen' : 'the page') + ', paper ' + t.paper + (t.page ? ', page ' + t.page : '')
+  state.themeSource = screen ? 'the screen' : 'the page'
+  state.themeDetail = 'paper ' + t.paper + (t.page ? ' · page ' + t.page : '') + (t.accent ? ' · compose ' + t.accent : '')
   applyTheme(t)
   renderDump()
 }
@@ -415,15 +423,22 @@ function applyTheme(t) {
   const ink = sampled && contrast(sampled, paper) >= 4.5 ? sampled : dark ? [227, 227, 227] : [31, 31, 31]
   const set = (k, v) => root.style.setProperty(k, css(v))
   set('--bg', paper); set('--card', paper); set('--ink', ink)
-  set('--muted', mix(ink, paper, 0.35)); set('--faint', mix(ink, paper, 0.5)); set('--line', mix(ink, paper, 0.86))
-  set('--accent-bg', mix(ink, paper, 0.95)); set('--chip-bg', mix(ink, paper, 0.95))
+  // Gmail's Material 3 greys, as distances from the ink: secondary text (#444746 on white),
+  // outline (#747775), hairlines (#e3e3e3), and an 8 % state layer for hover and pills
+  set('--muted', mix(ink, paper, 0.2)); set('--faint', mix(ink, paper, 0.42)); set('--line', mix(ink, paper, 0.88))
+  set('--accent-bg', mix(ink, paper, 0.92)); set('--chip-bg', mix(ink, paper, 0.92))
   const page = rgb(t.page)
   if (page) set('--page', page)
   const search = rgb(t.search)
   if (search) set('--search', search)
   const accent = rgb(t.accent)
   if (accent) {
-    set('--accent', readable(accent, paper))
+    // Compose in Gmail's own blue family (or a grey, transparent one) means Gmail's primary
+    // blue is the link colour — #0b57d0 / #a8c7fa, not a darkened Compose; another hue is
+    // a custom theme, and then that hue, pushed until it reads, is the accent.
+    const [h, s] = hsl(accent)
+    const gmailBlue = s < 0.15 || (h * 360 > 190 && h * 360 < 240)
+    set('--accent', gmailBlue ? (dark ? [168, 199, 250] : [11, 87, 208]) : readable(accent, paper))
     set('--compose', accent)
     const accentInk = rgb(t.accentInk)
     // the button's own text colour, unless it does not read on the button (a transparent one)
@@ -555,6 +570,7 @@ function renderDump() {
   const version = EXT?.runtime?.getManifest ? ' · v' + EXT.runtime.getManifest().version : ''
   $('dump').textContent = nf.format(s.total) + ' messages · ' + s.from + ' → ' + s.to + ' · ' + nf.format(s.contacts) + ' contacts'
     + (state.themeSource ? ' · theme from ' + state.themeSource : '') + version
+  $('dump').title = state.themeDetail || ''
   // Chrome can withhold <all_urls> ("site access: on click"), and then the screenshot
   // fails with its activeTab wording. permissions.request lifts a withheld host
   // permission — from a click, so it is a button, not an automatic retry.
@@ -1199,47 +1215,6 @@ function sampleBlock(r) {
   return box
 }
 
-// ------------------------------------------------------------------ gaze (gaze.js)
-
-/** Dwell per region, longest first — rebuilt in place every second while gaze runs. */
-function gazeRows(list) {
-  const g = gazeState()
-  list.replaceChildren()
-  const total = Object.values(g.dwell).reduce((a, b) => a + b, 0)
-  for (const [region, ms] of Object.entries(g.dwell).sort((a, b) => b[1] - a[1])) {
-    const li = el('li', 'dwell-row')
-    li.append(el('span', 'dwell-region', region), el('span', 'dwell-ms', (ms / 1000).toFixed(1) + ' s · ' + pct(ms, total)))
-    list.append(li)
-  }
-  if (!list.childElementCount) list.append(el('li', 'hint', g.calibrating ? 'calibrating…' : 'looking… ' + nf.format(g.log.length) + ' samples'))
-  return list
-}
-
-function gazeBlock() {
-  const g = gazeState()
-  if (!g.on && !state.gazeError) return null
-  const box = el('div', 'block')
-  box.append(el('p', 'block-title', 'Gaze'))
-  if (state.gazeError) {
-    box.append(el('p', 'warn', state.gazeError))
-    return box
-  }
-  const list = el('ul', 'dwell')
-  list.id = 'gaze-dwell'
-  box.append(gazeRows(list))
-  const acts = el('p', 'hint')
-  for (const [label, fn] of [['stop', () => { gazeStop(); render() }], ['reset', () => { gazeReset(); render() }],
-    ['export for cursorcam', gazeExportCursorcam], ['log', gazeDownload]]) {
-    const b = el('button', 'unlink', label)
-    b.type = 'button'
-    b.addEventListener('click', fn)
-    acts.append(b, ' · ')
-  }
-  acts.append('camera frames stay in this page; nothing is recorded or sent')
-  box.append(acts)
-  return box
-}
-
 function render() {
   out.replaceChildren()
   if (state.error) {
@@ -1251,7 +1226,7 @@ function render() {
     out.append(el('p', 'note', 'Counting…'))
     return
   }
-  const blocks = [summaryBlock(r), gazeBlock(), gmailBlock(r), hintsBlock(r), testCasesBlock(r),
+  const blocks = [summaryBlock(r), gmailBlock(r), hintsBlock(r), testCasesBlock(r),
     collisionsBlock(r), filtersBlock(), breakdownBlock(r), nearMissBlock(r), sampleBlock(r)]
   out.append(...blocks.filter(Boolean))
 }
@@ -1263,17 +1238,6 @@ $('filter').addEventListener('change', schedule)
 EXT?.runtime?.onMessage?.addListener((msg) => {
   if (msg && msg.type === 'mailE:gmail') onSnapshot(msg)
 })
-$('gaze-toggle').addEventListener('click', async () => {
-  state.gazeError = null
-  if (gazeState().on) { gazeStop(); return render() }
-  try {
-    await gazeStart()
-  } catch (e) {
-    state.gazeError = 'gaze did not start: ' + ((e && e.message) || e) // the camera refused, or vendor/webgazer.js missing
-  }
-  render()
-})
-setInterval(() => { const l = $('gaze-dwell'); if (l) gazeRows(l) }, 1000) // in place: a full render would eat the next click
 applyTheme(loadTheme())
 // Gmail's theme can change with no snapshot to carry it (Settings → Theme, the OS at
 // night): look at the screen now and then while the panel is on screen itself.

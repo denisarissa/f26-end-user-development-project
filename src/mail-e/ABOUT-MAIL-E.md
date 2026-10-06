@@ -85,11 +85,6 @@ and the hash is a second source of truth, but when Gmail changes its markup the 
 go quiet. The panel keeps working on its own; `probe-gmail.js` re-derives the facts and
 `extension/test/` holds a replica of the dialog so the wiring is testable without Gmail.
 
-**Not an eye tracker.** The panel's *gaze* (WebGazer.js, GPLv3, not shipped — fetched by
-hand into `extension/vendor/`, loaded only when pressed) is a webcam estimate good to a block of the panel, not a
-word; it is a prototype of the study's "was the stage looked at" measure, runs entirely in
-the page, records nothing, and needs its own consent line before any participant sees it.
-
 **Not a product.** Localhost, one user, a development API key's worth of ambition. The
 ceilings are marked in the code (`ponytail:` comments) and in the README's checks section.
 

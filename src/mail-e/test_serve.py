@@ -600,8 +600,7 @@ def test_the_extension_manifest_says_what_the_panel_needs(port):
 
 
 def test_the_panel_is_served_from_the_extension_folder_and_nothing_else(port):
-    """http://127.0.0.1 is a secure context, so the camera works on the served panel; the
-    folder it serves from is the extension's and nothing above it."""
+    """The folder the panel is served from is the extension's and nothing above it."""
     for name, kind, mark in (("panel.html", "text/html", b"mail-E"), ("panel.js", "text/javascript", b"mail-E"),
                              ("panel.css", "text/css", b"--accent")):
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/extension/{name}", timeout=10) as res:
