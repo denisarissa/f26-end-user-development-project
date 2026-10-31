@@ -83,6 +83,7 @@ body {
 
 /* ------------------------------------------------------------- header */
 
+.head .unlink { font-size: 12px; font-weight: 400; margin-left: 8px; vertical-align: baseline; }
 .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin-bottom: 12px; }
 h1 { margin: 0; font: 500 16px/24px var(--title-font); letter-spacing: 0; }
 .dump { margin: 0; flex-basis: 100%; color: var(--muted); font-size: 12px; line-height: 16px; }
@@ -94,7 +95,7 @@ button { font: inherit; border-radius: 0; }
   padding: 0 4px;
   margin: 0 -4px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 999px;
   background: none;
   font-family: var(--title-font);
   font-weight: 500;
@@ -107,8 +108,9 @@ button { font: inherit; border-radius: 0; }
 
 /* ------------------------------------------------------ the guided path: four steps */
 
-.steps { margin: 0 0 10px; }
-.stepper { display: flex; gap: 4px; margin: 0 0 6px; padding: 0; list-style: none; }
+.steps { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; }
+.stepper { display: flex; flex: 1; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.steps > .help { flex: 0 0 auto; margin-left: 0; }
 .stage {
   display: flex;
   flex: 1 1 0;
@@ -143,7 +145,6 @@ button { font: inherit; border-radius: 0; }
   .stage:not([aria-current]) { flex: 0 0 auto; }
   .stage:not([aria-current]) .stage-label { display: none; }
 }
-.next { margin: 0; padding: 0 4px; color: var(--muted); font-size: 12px; line-height: 16px; }
 
 /* ---------------------------------------------- mirroring Gmail's own filter dialog */
 
@@ -162,7 +163,9 @@ button { font: inherit; border-radius: 0; }
   font-size: 12px;
   line-height: 16px;
 }
-/* the sentence gets its own line, so the query has the whole width to itself */
+/* the sentence takes the width and keeps its "?" beside it; with a query under it, it
+   gets its own line, so the query has the whole width to itself */
+.mirror > span:first-child { flex: 1 1 0; min-width: 0; }
 .mirror > span:first-child:has(+ .mirror-criteria) { flex-basis: 100%; }
 /* one line of Gmail notation; at 320 px it clips rather than pushing a button away */
 .mirror-criteria {
@@ -212,8 +215,9 @@ button { font: inherit; border-radius: 0; }
 
 /* ------------------------------------------------------------- results */
 
-.out { margin-top: 16px; }
-.out.stale { opacity: 0.5; }
+.out { margin-top: 16px; transition: opacity 0.2s; }
+/* dims only when the server is slow to answer (after 0.3 s): a quick answer never flickers */
+.out.stale { opacity: 0.5; transition-delay: 0.3s; }
 
 .summary {
   display: flex;
@@ -338,7 +342,7 @@ button { font: inherit; border-radius: 0; }
 .expect button {
   padding: 0 8px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 999px;
   background: none;
   color: var(--accent);
   font: 500 12px/20px var(--title-font);
@@ -396,6 +400,8 @@ button { font: inherit; border-radius: 0; }
   pointer-events: none;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
+.tip:not([hidden]) { animation: fade-in 0.12s; }
+@keyframes fade-in { from { opacity: 0; } }
 
 .error { padding: 4px 0; }
 .error p { margin: 0 0 8px; }
@@ -464,6 +470,14 @@ button { font: inherit; border-radius: 0; }
 .filters > summary { cursor: pointer; list-style-position: inside; margin-bottom: 0; }
 .filters[open] > summary { margin-bottom: 8px; }
 .filters > summary::marker { color: var(--muted); font-size: 11px; }
+/* the fold opens and closes with a height (Chrome 131+; elsewhere it still jumps); the
+   x-axis stays visible so the rows' 12 px bleed on hover is not clipped */
+.filters::details-content {
+  height: 0;
+  overflow: visible clip;
+  transition: height 0.2s, content-visibility 0.2s allow-discrete;
+}
+.filters[open]::details-content { height: auto; }
 .filters > .block:first-of-type { margin-top: 8px; }
 /* blocks folded inside Breakdown: titled, not ruled — they belong to the one above */
 .filters > .block { border-top: 0; padding-top: 0; margin-top: 16px; }
@@ -489,7 +503,26 @@ button { font: inherit; border-radius: 0; }
 
 .quiet { margin: 20px 0 0; color: var(--faint); font-size: 12px; line-height: 16px; }
 
+/* ------------------------------------------------------------------ motion */
+
+:root { interpolate-size: allow-keywords; } /* lets height: auto animate (the folds above) */
+/* hover state layers ease in the way Gmail's do */
+.unlink, .help, .expect button, .collision-head, .msg {
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+/* Every answer redraws the results inside a view transition (panel.js smooth()): the old
+   and the new screen cross-fade instead of swapping in one frame, and the parts named
+   here move — the count where it sits, the current step's chip sliding along the strip. */
+::view-transition { pointer-events: none; }
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 160ms; }
+.count { view-transition-name: count; }
+.stage[aria-current] { view-transition-name: stage-now; }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
+  *, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    transition: none !important; animation: none !important;
+  }
 }
+
+/* experiment build: hidden means hidden, whatever display a class sets */
+[hidden] { display: none !important; }

@@ -310,6 +310,45 @@ def all_mail_folder(M):
     return '"[Gmail]/All Mail"'
 
 
+def connect(address, password):
+    """Log in and open the \\All mailbox read-only: nothing is ever modified."""
+    M = imaplib.IMAP4_SSL("imap.gmail.com")
+    try:
+        M.login(address, password.replace(" ", ""))
+    except imaplib.IMAP4.error as e:
+        sys.exit(f"login refused: {e}\nAn app password is required — a normal password "
+                 f"will not work, and the account needs 2-Step Verification enabled.")
+    folder = all_mail_folder(M)
+    typ, data = M.select(folder, readonly=True)
+    if typ != "OK":
+        sys.exit(f"cannot open {folder}: {data}")
+    return M, folder, int(data[0])
+
+
+def fetch_batches(M, uids, items, reconnect):
+    """Yield (connection, uids, FETCH response) per batch of BATCH. Now and then Gmail sends
+    a message whose literal does not match its declared length and imaplib loses the stream
+    (abort); the connection is dead then, so reconnect and take that batch one message at a
+    time — only the culprit is lost, and it is named."""
+    queue = [uids[i:i + BATCH] for i in range(0, len(uids), BATCH)]
+    while queue:
+        group = queue.pop(0)
+        try:
+            typ, resp = M.uid("FETCH", b",".join(group).decode(), items)
+        except (imaplib.IMAP4.abort, OSError) as e:
+            M = reconnect()
+            if len(group) > 1:
+                queue[:0] = [[u] for u in group]
+                continue
+            print(f"\n  skipped uid {group[0].decode()}: {type(e).__name__}: {str(e)[:80]}",
+                  file=sys.stderr)
+            typ, resp = "OK", []
+        if typ != "OK":
+            print(f"\n  fetch failed for {len(group)} messages: {resp}", file=sys.stderr)
+            resp = []
+        yield M, group, resp
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -339,41 +378,33 @@ def main():
     known = {r[0] for r in db.execute("SELECT gm_msgid FROM messages")}
     print(f"{len(known)} messages already in {args.db}")
 
-    M = imaplib.IMAP4_SSL("imap.gmail.com")
-    try:
-        M.login(address, password.replace(" ", ""))
-    except imaplib.IMAP4.error as e:
-        sys.exit(f"login refused: {e}\nAn app password is required — a normal password "
-                 f"will not work, and the account needs 2-Step Verification enabled.")
-
-    folder = all_mail_folder(M)
-    typ, data = M.select(folder, readonly=True)   # readonly: nothing is ever modified
-    if typ != "OK":
-        sys.exit(f"cannot open {folder}: {data}")
-    print(f"{folder}: {int(data[0])} messages")
+    M, folder, count = connect(address, password)
+    print(f"{folder}: {count} messages")
+    # UIDs are stable within one UIDVALIDITY, so messages already stored under it can be
+    # skipped before the fetch instead of after — a rerun no longer re-downloads everything
+    validity = M.response("UIDVALIDITY")[1][0].decode()
+    known_uids = set()
+    if db.execute("SELECT value FROM state WHERE key = 'uidvalidity'").fetchone() == (validity,):
+        known_uids = {r[0] for r in db.execute("SELECT uid FROM messages WHERE uid IS NOT NULL")}
+    db.execute("INSERT OR REPLACE INTO state VALUES ('uidvalidity', ?)", (validity,))
+    db.commit()
 
     criteria = ["ALL"]
     if args.since:
         stamp = time.strftime("%d-%b-%Y", time.strptime(args.since, "%Y-%m-%d"))
         criteria = ["SINCE", stamp]
     typ, data = M.uid("SEARCH", None, *criteria)
-    uids = data[0].split()
+    uids = [u for u in data[0].split() if int(u) not in known_uids]
     if not args.oldest_first:
         uids.reverse()   # IMAP returns UIDs ascending, i.e. oldest first; the recent
                          # weeks are what a replica needs, so take them first
-    print(f"{len(uids)} messages match; fetching the ones not stored yet, "
+    print(f"{len(uids)} messages match and are not stored yet; fetching "
           f"{'oldest' if args.oldest_first else 'newest'} first")
 
-    added = 0
-    for i in range(0, len(uids), BATCH):
-        chunk = b",".join(uids[i:i + BATCH]).decode()
-        items = ("(UID X-GM-MSGID X-GM-THRID X-GM-LABELS FLAGS INTERNALDATE RFC822.SIZE "
-                 + ("BODY.PEEK[HEADER]" if args.headers_only else "BODY.PEEK[]") + ")")
-        typ, resp = M.uid("FETCH", chunk, items)
-        if typ != "OK":
-            print(f"  fetch failed at {i}: {resp}", file=sys.stderr)
-            continue
-
+    added = scanned = 0
+    items = ("(UID X-GM-MSGID X-GM-THRID X-GM-LABELS FLAGS INTERNALDATE RFC822.SIZE "
+             + ("BODY.PEEK[HEADER]" if args.headers_only else "BODY.PEEK[]") + ")")
+    for M, group, resp in fetch_batches(M, uids, items, lambda: connect(address, password)[0]):
         rows = []
         for item in resp:
             if not isinstance(item, tuple):
@@ -395,7 +426,8 @@ def main():
                 f"VALUES ({','.join('?' * len(INSERT_COLUMNS))})", rows)
             db.commit()
             added += len(rows)
-        print(f"  {min(i + BATCH, len(uids))}/{len(uids)} scanned, {added} new", end="\r")
+        scanned += len(group)
+        print(f"  {scanned}/{len(uids)} scanned, {added} new", end="\r")
         if args.limit and added >= args.limit:
             break
 

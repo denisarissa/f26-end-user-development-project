@@ -151,6 +151,29 @@ def test_is_from_me():
     assert m["isFromMe"] and m["from"]["email"] == "ja@example.com"
 
 
+def test_a_batch_that_kills_the_connection_is_retried_one_message_at_a_time():
+    import imaplib
+    from dump import fetch_batches
+
+    class Fake:
+        def __init__(self): self.calls = []
+        def uid(self, cmd, chunk, items):
+            uids = chunk.split(",")
+            self.calls.append(uids)
+            if "7" in uids:                                    # the message Gmail garbles
+                raise imaplib.IMAP4.abort("unexpected response")
+            return "OK", [(f"UID {u}".encode(), b"raw") for u in uids]
+
+    conns = [Fake()]
+    reconnect = lambda: conns.append(Fake()) or conns[-1]
+    got = list(fetch_batches(conns[0], [str(u).encode() for u in range(1, 11)], "(UID)", reconnect))
+    fetched = [item[0] for _, _, resp in got for item in resp]
+    assert fetched == [f"UID {u}".encode() for u in range(1, 11) if u != 7], fetched
+    assert len(conns) == 3, "one reconnect for the batch, one for the culprit on its own"
+    assert got[-1][0] is conns[-1], "the loop hands back the live connection"
+    assert sum(len(g) for _, g, _ in got) == 10, "every uid is accounted for, skipped or not"
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

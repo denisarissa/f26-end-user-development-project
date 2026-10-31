@@ -165,7 +165,7 @@ class Dump:
         # …and the values a From / To box could hold: address, domain, folded display name
         self.senders, self.recipients = collections.Counter(), collections.Counter()
         for m in self.live:
-            self.senders.update({m.from_email, _domain(m.from_email), m.f_name} - {""})
+            self.senders.update({m.from_email, _domain(m.from_email), matcher.fold(m.from_name)} - {""})
             self.recipients.update({x for r in m.to for x in (r.lower(), _domain(r))} - {""})
         self._nearest = {}
         self.rules = rules.parse_filters(filters) if filters else []
@@ -325,8 +325,8 @@ class Dump:
                 self._nearest.clear()             # dropped wholesale, like matcher._QUERY_CACHE
             if field in ("from", "to"):
                 seen = self.senders if field == "from" else self.recipients
-                found = [c for alt in matcher._alternatives(text)
-                         for c in difflib.get_close_matches(alt, seen, n=5, cutoff=0.6)]
+                alts = [a.strip(' "').lower() for a in re.split(r"\s+OR\s+", text) if a.strip(' "')]
+                found = [c for alt in alts for c in difflib.get_close_matches(alt, seen, n=5, cutoff=0.6)]
             else:
                 seen = self.vocab
                 found = sorted({w for word, _ in _looked_for(field, text) if len(word) >= 4

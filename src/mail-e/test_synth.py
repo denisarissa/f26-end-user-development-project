@@ -17,10 +17,9 @@ from export import classify
 
 N = 3900
 TABS = {"updates": 55, "promotions": 15, "forums": 12, "social": 11, "primary": 7}
-KEYWORDS = ["faktura", "fakturę", "faktury", "zamówienie", "zamówienia", "invoice", "order", "receipt",
-            "paragon", "rezerwacja", "booking", "confirmation", "potwierdzenie", "newsletter", "unsubscribe",
-            "wypisz", "webinar", "meeting", "spotkanie", "deadline", "exam", "egzamin", "wykład", "przelew",
-            "transfer", "saldo", "balance"]
+KEYWORDS = ["invoice", "invoices", "order", "receipt", "reservation", "booking", "confirmation",
+            "newsletter", "unsubscribe", "webinar", "meeting", "deadline", "exam", "transfer", "payment",
+            "balance", "internship", "job", "dependabot"]
 
 
 def rows(path):
@@ -83,7 +82,7 @@ def test_shape(path, rs):
         assert abs(got - target) <= 8, (col, got)
     assert abs(share(rs, lambda r: "\\Seen" in r["flags"]) - 21) <= 8
     assert abs(share(rs, lambda r: "\\Important" in r["labels"]) - 28) <= 8
-    assert all(r["has_attachment"] for r in rs if r["from_email"] == "faktury@fakturownia.example")
+    assert all(r["has_attachment"] for r in rs if r["from_email"] == "invoices@ledgerly.example")
     lens = sorted(len(r["body"]) for r in rs)
     assert 1500 < lens[N // 2] < 4000, lens[N // 2]
 
@@ -92,15 +91,14 @@ def test_vocabulary(path, rs):
     text = "\n".join(f"{r['subject']}\n{r['body']}" for r in rs).lower()
     missing = [k for k in KEYWORDS if k not in text]
     assert not missing, missing
-    for label in ("Faktury", "Uczelnia", "Projekt"):
+    for label in ("Invoices", "University", "Project"):
         assert any(label in json.loads(r["labels"]) for r in rs), label
 
 
 def test_padding_does_not_change_the_kind(path, rs):
     # a padding sentence that said "bank" or "sale" would turn every newsletter into one
-    for lang, pool in synth.PAD.items():
-        for sentence in pool:
-            assert classify("", sentence, "", 0, 0) == "personal", sentence
+    for sentence in synth.PAD:
+        assert classify("", sentence, "", 0, 0) == "personal", sentence
 
 
 def test_every_address_is_invented(path, rs):

@@ -6,7 +6,7 @@
   save it as filters.xml next to serve.py and it wins.
 
   The ten filters are picked so every clash the panel can show has something to show:
-    Zakupy vs the Kiosk24 promo trash    one trashes what the other labels
+    Shopping vs the Kiosk24 deals trash    one trashes what the other labels
     the two Tech Weekly category rules   two tabs for the same mail
     the two campus forwards              forwards to two addresses
     nobody@gone.example                  a dead rule: matches nothing
@@ -26,8 +26,8 @@
 		<id>tag:mail.google.com,2008:filter:1717000000001</id>
 		<updated>2026-09-28T09:12:44Z</updated>
 		<content></content>
-		<apps:property name='from' value='from:(fakturownia.example OR faktury)'/>
-		<apps:property name='label' value='Faktury'/>
+		<apps:property name='from' value='from:(ledgerly.example OR invoices)'/>
+		<apps:property name='label' value='Invoices'/>
 		<apps:property name='shouldArchive' value='true'/>
 		<apps:property name='sizeOperator' value='s_sl'/>
 		<apps:property name='sizeUnit' value='s_smb'/>
@@ -39,7 +39,7 @@
 		<updated>2026-09-28T09:12:44Z</updated>
 		<content></content>
 		<apps:property name='from' value='from:(nordlys.example OR kiosk24.example)'/>
-		<apps:property name='label' value='Zakupy'/>
+		<apps:property name='label' value='Shopping'/>
 		<apps:property name='sizeOperator' value='s_sl'/>
 		<apps:property name='sizeUnit' value='s_smb'/>
 	</entry>
@@ -49,7 +49,7 @@
 		<id>tag:mail.google.com,2008:filter:1717000000003</id>
 		<updated>2026-09-28T09:12:44Z</updated>
 		<content></content>
-		<apps:property name='from' value='promo@kiosk24.example'/>
+		<apps:property name='from' value='deals@kiosk24.example'/>
 		<apps:property name='shouldTrash' value='true'/>
 		<apps:property name='sizeOperator' value='s_sl'/>
 		<apps:property name='sizeUnit' value='s_smb'/>
@@ -61,7 +61,7 @@
 		<updated>2026-09-28T09:12:44Z</updated>
 		<content></content>
 		<apps:property name='hasTheWord' value='unsubscribe OR newsletter'/>
-		<apps:property name='label' value='Newslettery'/>
+		<apps:property name='label' value='Newsletters'/>
 		<apps:property name='shouldArchive' value='true'/>
 		<apps:property name='shouldMarkAsRead' value='true'/>
 		<apps:property name='sizeOperator' value='s_sl'/>

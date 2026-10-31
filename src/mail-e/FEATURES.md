@@ -8,12 +8,12 @@ mail-E is a Chrome side panel for Gmail's own *search options / Create filter* d
 - Count and share of the mailbox, the newest matches (linking into Gmail), the funnel (how much each criterion narrowed), top senders, category breakdown.
 - Reads all nine rows of Gmail's dialog; says what the *filter* keeps when Gmail drops *Date within* / *Search in* at Create filter (search-vs-filter count).
 - On the actions screen, **what will happen**: a row per ticked action with how many caught messages change state and how many already are there (*14 leave the inbox · 3 already out*, *9 get the label Finance · 2 already have it*), red for trash and forward, and a *→ Trash* / *→ Finance* / *no change* mark on every caught message; whether it applies to new mail only or to the existing messages too; Gmail's own "also apply to N" next to mail-E's count; action-aware warnings (*would trash 17 that look like receipts*, *would forward 3 from a contact*).
-- A four-step strip with a next-step sentence in plain words, and a **?** on every block explaining how it is computed and why.
+- A four-step strip, and a **?** on every block explaining how it is computed and why.
 
 **Verification (the EUD testing-and-verification part)**
 - **Test cases**: mark any listed message *must* / *must not* match; the verdict (*3 of 4 met — 1 missed, 0 unwanted*) re-runs on every edit and persists across edits.
 - **Near misses**: messages failing exactly one criterion, each saying which — "+41 if you dropped *Has attachment*".
-- **Hints from inbox analysis**: nothing matches and which criterion emptied it, with the nearest senders/words that do exist; a filter catching a quarter of the mailbox; a criterion that narrows nothing; hits only in the body; conversations that would be split; a filter whose last match is months old (filters act on new mail only); word forms the query misses (no stemming); semantic traps (several words in *Doesn't have*, comma = OR, lower-case `or`).
+- **Hints from inbox analysis**: nothing matches and which criterion emptied it, with the nearest senders/words that do exist; a filter catching a quarter of the mailbox; a criterion that narrows nothing; hits only in the body; conversations that would be split; a filter whose last match is months old (filters act on new mail only); word forms the query misses (no stemming); semantic traps (several words in *Doesn't have*, a comma that means nothing to Gmail, lower-case `or`).
 - **Risk flags** on the matched set: unread from a human, looks like a receipt / booking, from a contact, list, auto-generated.
 
 **Clashes with your existing filters** (from Gmail's filter export)
@@ -35,6 +35,6 @@ Message and thread ids · sender name and address · recipients (To, Cc) · subj
 5. **Thread semantics** — filters act on messages, Gmail shows conversations: which conversations get split, which of your own replies get caught, which unanswered threads get hidden.
 6. **Filter-set lint** — shadowed and redundant filters, catch-alls, duplicate forwards, rules that have not fired in a year, the closest existing filter to the one being written ("edit that one instead").
 7. **Rules from habits** — senders you always archive or label by hand, labels applied manually that a filter could apply: suggested filters with the evidence (the messages), accepted or declined by the user.
-8. **Honest fidelity reporting** — per filter, where the engine and Gmail disagree (diacritics folding, Cc, operators not modelled) measured on a test account, shown as a divergence note rather than hidden.
+8. **Honest fidelity reporting** — per filter, where the engine and Gmail disagree (Cc, operators not modelled; word, diacritic and From-box semantics were probed on the test account on 2026-10-31 and aligned) measured on a test account, shown as a divergence note rather than hidden.
 9. **Study instruments** — per-edit logs (iterations, time to first preview, test cases authored, verdict reads, near misses opened), confidence prompts at submit: the measures of the Verdict design, collected by the same tool participants use.
 10. **Beyond mail** — the engine is a pure function from items to outcomes over a JSON schema; the same preview/test-case stage fits any trigger-action rule set with a finite corpus (smart-home logs, Slack/Zapier rules), which is the domain-parameterised claim of the project.

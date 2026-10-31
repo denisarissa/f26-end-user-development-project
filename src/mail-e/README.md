@@ -54,12 +54,13 @@ then mark three messages *must* and one *must not* and keep editing.
 
 ## 2. The panel, block by block
 
-**The steps** (at the top) say where you are on the way to a filter and what to do next,
-in plain words: *Write the filter in Gmail* → *Check what it catches* → *Pick what Gmail
-should do* → *See what will happen*. The current step is read off Gmail's dialog (nothing
-open, the criteria screen, the actions screen with nothing or something ticked); the panel
-never does any of it itself. Every block has a **?** that says how its numbers are
-computed and why it is there.
+**What you see depends on the step.** The strip under the header says where you are, and the panel shows only what that step needs: with nothing typed, the count and one sentence; while the criteria are being typed, the count, the two hints that matter most (*N more* unfolds the rest), the examples you have marked, the overlaps with your other filters as one line, and the five newest catches (*show 50* for the rest); once Gmail's actions screen is open, *What will happen* and the overlap rows join in, because a clash now has consequences; with the dialog closed, the full report. *all details* in the header shows every block at every step.
+
+**The steps** (at the top) say where you are on the way to a filter: *Write the filter in
+Gmail* → *Check what it catches* → *Pick what Gmail should do* → *See what will happen*. The
+current step is read off Gmail's dialog (nothing open, the criteria screen, the actions
+screen with nothing or something ticked); the panel never does any of it itself. Every
+block has a **?** that says how its numbers are computed and why it is there.
 
 **The filter line** (under the header) is the filter being previewed, in Gmail's notation —
 `from:nordlys faktura has:attachment`. *Gmail's filter dialog:* means it is following the
@@ -79,7 +80,7 @@ them.
 
 **The count**: matches, their share of the mailbox, the rate (*~9/week lately*: matches
 over the last 13 weeks of the dump — a filter acts on new mail only, so this is the number
-that matters), and the server's timing (5–30 ms is normal). **Search versus filter**: Date
+that matters). **Search versus filter**: Date
 within and Search are search options, not filter criteria — Gmail drops both when you click
 *Create filter* — so whenever one is set the panel also says what the filter alone would
 catch (*as a filter: 480*).
@@ -93,7 +94,7 @@ applies to new mail only or, as ticked, to the existing messages too; and on eve
 message below its own *→ Trash*, *→ Faktury*, *→ leaves inbox* marks, or *no change*.
 Also: the actions you ticked as chips (*skip inbox · label Faktury · trash*; trash red, forward and archive amber),
 Gmail's own "also apply to N matching" number next to mail-E's (when they differ: the dump
-may lag Gmail, and mail-E folds diacritics and ignores Cc), and one amber sentence per risky
+may lag Gmail, and mail-E ignores Cc), and one amber sentence per risky
 action: *would trash 17 that look like receipts / unread from a human / from a contact*,
 *would hide N unread from a human* (skip inbox), *would forward N from a contact and N list
 messages*, *would mark N unread messages read*.
@@ -113,8 +114,8 @@ messages*, *would mark N unread messages read*.
 - a From that spans several addresses and domains;
 - other word forms the query misses — nothing is stemmed;
 - and the semantics people trip over, read off the text alone: several words in *Doesn't
-  have* exclude only mail containing all of them; a comma in From/To/Subject means OR;
-  lower-case `or` is a plain word; Chats/Spam/Trash always count 0 (they are not in the
+  have* exclude only mail containing all of them; a comma in From/To/Subject is nothing to
+  Gmail — every word is required, OR is the alternative; lower-case `or` is a plain word; Chats/Spam/Trash always count 0 (they are not in the
   dump), *anywhere* counts as All Mail.
 
 **Check with examples** — the verification half, and the reason the panel exists (course
@@ -232,9 +233,13 @@ identifies its author.
 **Same numbers as the app.** `matcher.py` is a function-by-function port of the app's
 `src/domain/query.ts` and `match.ts`; every `it(...)` of both test files is ported to
 `test_matcher.py`, and parse trees and evaluations were diffed against the TypeScript through
-vitest. One documented deviation: text is diacritic-folded before tokenising (`zamówienie` =
-`zamowienie`, as in Gmail), because the app's `[a-z0-9]+` tokens were written for English
-fixtures. Folding is not stemming. Two rules the real dump needs that the fixtures did not:
+vitest. Three documented deviations, each probed against Gmail's own search over the 13 000
+synthetic messages on the test account (2026-10-31; see the matcher's docstring): words are
+whole Unicode runs with their diacritics kept (`wisniewska` finds no Wiśniewska, as in Gmail);
+the From/To/Subject boxes are the same query language scoped to their header (whole words,
+`OR` between neighbours, a comma is nothing) instead of comma-separated substrings; and *Has
+the words* also reads the From header, as Gmail does. Nothing is stemmed. Two rules the real
+dump needs that the fixtures did not:
 contacts are the addresses you have written to (To and Cc of your sent mail), and `To:`
 matches To only — parity with the app's `Message.to` over Gmail-faithfulness.
 
@@ -247,8 +252,8 @@ precomputes which messages it catches; a collision is one set intersection. Cont
 named by `rules.conflict`: *one trashes what the other labels Faktury*, *categorises as
 promotions on one side, updates on the other — only one can win*, *one marks important, the
 other not important*, *forwards to two addresses*. Gmail's criteria are richer than the
-app's language, so the mapping is honest rather than complete: `a OR b` in From/To/Subject
-becomes the app's comma-OR; `has:attachment`, `category:` and `label:` inside *has the words*
+app's language, so the mapping is honest rather than complete: From/To/Subject pass through
+verbatim in Gmail's notation; `has:attachment`, `category:` and `label:` inside *has the words*
 are mapped; every other operator (`list:`, `is:`, `larger:`, `older_than:`, `in:`,
 `filename:` …) is pulled out and the rule is marked *approximated*, with the dropped pieces in
 its title. A rule whose every criterion is untranslatable is shown but never counted as a
@@ -283,8 +288,16 @@ CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 "$CHROME" --headless --disable-gpu --virtual-time-budget=8000 --dump-dom \
   "file://$PWD/extension/test/gmail-fixture.html?auto=1" | grep -A20 'id="verdict"'      # content.js alone
 ./serve.py --port 8798 &   # the harness drives the real panel, so it needs a server
-"$CHROME" --headless --disable-gpu --allow-file-access-from-files --virtual-time-budget=40000 --dump-dom \
+"$CHROME" --headless --disable-gpu --allow-file-access-from-files --force-prefers-reduced-motion \
+  --virtual-time-budget=40000 --dump-dom \
   "file://$PWD/extension/test/mirror-harness.html?auto=1&port=8798" | grep '^PASS\|^FAIL'  # panel ↔ content.js
+```
+
+`--force-prefers-reduced-motion` makes the panel redraw without its view transitions: headless
+virtual time does not keep their timing, and a check can then read the panel a redraw too
+early — a flaky verdict, not a finding.
+
+```bash
 ```
 
 Every line must start with `PASS`. When Gmail changes its markup, run `probe-gmail.js`
@@ -323,3 +336,160 @@ sample.
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+## A second mailbox with consistent pseudonyms
+
+`anonymize.py` builds a separate SQLite mailbox from the real dump, entirely locally:
+
+```bash
+python3 anonymize.py --db mail.db --out mail-anonymized-v2.db
+python3 test_anonymize.py
+```
+
+The output preserves every message, conversation membership, recipients (including Cc),
+arrival time, read/starred state, category and attachment indicator. Subjects and bodies
+keep their original language and wording around replaced identifiers; **there is no
+translation, summarisation or insertion of artificial experiment messages**.
+
+Names are replaced consistently throughout the mailbox with unfamiliar fictional names
+such as “Cressida Wetherquill”. Multiple addresses sharing a display name keep the same
+pseudonymous display name and distinct addresses. Domains retain their grouping and all
+replacement email/link domains end in `.example`. Known names and surnames are replaced in
+quoted text too. The tool also replaces unknown email addresses, recognised web addresses,
+phone/account/reference patterns, message/thread IDs, custom labels and mailing-list IDs.
+Tracking links lose their original paths, credentials, queries and fragments. It does not
+write the private alias dictionary, copy the source `state` table, or contact a service.
+Each run uses a fresh random key; keep the generated database fixed throughout a study.
+
+This is **pseudonymisation, not certified anonymisation**. A name occurring only in prose,
+a place, an unrecognised address format or identifying context can remain. Dates and amounts
+are intentionally preserved. Rules can also mistake ambiguous words for known names or
+numbers for identifiers, so review a sample before using the data with participants.
+Add body-only names/organisations discovered during review via a local JSON list:
+
+```bash
+python3 anonymize.py --db mail.db --out reviewed-mail.db --entities export/entities.json
+```
+
+Put this list inside the gitignored `export/` directory. Neither the original nor an
+existing output database is overwritten; output files are created with permissions `0600`.
+Source messages truncated by `dump.py` cannot be restored. `size` retains the original MIME
+size for local size-filter experiments; it is not the byte size of a future Gmail import,
+and the database still contains no attachment files.
+
+To use the second mailbox, explicitly select it with `serve.py --db mail-anonymized-v2.db`.
+The default filters reference the older demo mailbox and will not match these new aliases;
+point `--filters` at a dedicated experiment filter export (or an empty Atom feed for a clean
+baseline). The default database remains unchanged. When comparing Gmail with mail-E, use
+the same dataset and task definitions in both conditions; the unfamiliar names create a
+realistic lookup burden but do not by themselves demonstrate an improvement.
+
+## Load the pseudonymised mailbox into a test Gmail account
+
+`gmail_import.py` imports messages with Gmail's `messages.insert` API; it never calls
+`messages.send` or sends SMTP mail. OAuth access is limited to the account you authorise,
+and the script checks that Google's account address equals `--account` before creating
+labels or inserting messages. Always use a new, dedicated Gmail account.
+
+### One-time Google setup
+
+1. Create a new Gmail account in a separate Chrome profile and open its empty inbox.
+2. In [Google Cloud Console](https://console.cloud.google.com/), create a project such as
+   **mail-E experiment** and enable **Gmail API** under APIs & Services → Library.
+3. Configure Google Auth Platform: Branding → app name and support/contact email;
+   Audience → **External**, publishing status **Testing**; add your new Gmail address
+   under **Test users**. Data Access → add the scope
+   `https://www.googleapis.com/auth/gmail.modify`.
+4. Clients → Create client → **Desktop app**. Download the client JSON and put it at
+   `.gmail-test/credentials.json` in this repository. This is the OAuth client file,
+   not a service-account key. Do not paste it, your password or tokens into chat.
+5. Install the importer dependencies in the local virtual environment:
+
+   ```bash
+   cd /Users/jjmm0/Documents/repos/mailbox-dump
+   python3 -m venv .gmail-test/venv
+   .gmail-test/venv/bin/python -m pip install -r gmail-import-requirements.txt
+   ```
+
+Google's references: [Python/OAuth setup](https://developers.google.com/workspace/gmail/api/quickstart/python),
+[message insertion](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/insert),
+[thread requirements](https://developers.google.com/workspace/gmail/api/guides/threads),
+[system labels](https://developers.google.com/workspace/gmail/api/guides/labels).
+
+### Preflight, trial and full import
+
+The default input is `mail-anonymized-v2.db`. Preflight is offline and validates all MIME
+messages without requesting credentials:
+
+```bash
+python3 gmail_import.py --plan
+```
+
+Replace `YOUR-TEST-ACCOUNT@gmail.com` in the following commands with the new address:
+
+```bash
+.gmail-test/venv/bin/python gmail_import.py --apply --account YOUR-TEST-ACCOUNT@gmail.com --limit 25
+```
+
+Log into that exact account in the browser opened by the script. Inspect the first batch
+in Gmail: senders, bodies, historic dates, unread status and attachments. Then import the
+rest; the checkpoint skips the completed messages:
+
+```bash
+.gmail-test/venv/bin/python gmail_import.py --apply --account YOUR-TEST-ACCOUNT@gmail.com
+```
+
+`--limit` counts new or recovered messages in this run. Dates of ordinary imported mail
+come from the Date header. Drafts are created through the drafts API (without sending);
+Gmail may give them a new internal timestamp. A thread is linked with References,
+In-Reply-To and Gmail's returned thread ID when subjects are compatible. Source threads
+whose subjects differ are split into compatible groups rather than changing their subjects.
+The plan reports both counts. Gmail remains the authority on final grouping.
+
+Each `has_attachment` message receives a neutral binary `sample-attachment.bin`: the dump
+has no original files. Filename/content/size experiments therefore do not reproduce the
+original attachments. Non-draft messages get a dataset label under `mail-E experiment`;
+Gmail does not allow arbitrary labels on drafts. Sent messages are inserted with the test
+account in From, so Gmail can assign Sent automatically. Missing From on source Sent/draft
+messages is filled with the owner; other missing senders use `unknown-sender@experiment.example`.
+
+### Keep Gmail and the panel aligned
+
+After a successful batch, `.gmail-test/mail-e.db` contains only the imported subset, with
+actual Gmail message/thread IDs, label state, internal dates and reported message sizes.
+Start mail-E explicitly on this snapshot and the clean filter baseline:
+
+```bash
+python3 serve.py --db .gmail-test/mail-e.db --filters export/experiment-empty-filters.xml
+```
+
+Load `extension/` as an unpacked Chrome extension in the test account's browser profile.
+The local snapshot is not a live Gmail connection. It reflects the import-time state;
+changes made to Gmail during a participant session require a refreshed dump before the
+next session. Export any experiment filters from Gmail and select that XML with `--filters`
+to analyse their overlaps. Existing `filters.sample.xml` belongs to the old synthetic demo.
+Use the dataset label to distinguish imported mail from Google welcome/security messages;
+those unrelated messages are not included in the local experiment snapshot.
+
+### Resuming safely
+
+Keep `.gmail-test/import-state.db` and the source dataset unchanged. The checkpoint is
+bound to both the input file hash and the target account; concurrent runs using the same
+checkpoint are blocked. Insertions are not retried blindly. If a response was lost, the
+next run searches Gmail for the deterministic RFC Message-ID before doing anything else.
+If Gmail's search index cannot yet resolve the result, the script stops: wait and rerun.
+Use `--retry-uncertain` only after checking that the pending message is actually absent.
+A missing checkpoint with an existing dataset label is refused to avoid reimporting it.
+Do not regenerate the pseudonymised database mid-import or delete the checkpoint to fix an
+OAuth problem. If test-mode credentials expire, reauthorise; keep the checkpoint.
+
+Credentials, tokens, checkpoints and snapshots live under gitignored `.gmail-test/`.
+The source database is opened read-only. No Gmail import has occurred until you explicitly
+run `--apply` and authorise the account.
+
+Offline tests (no Google account or extra packages required):
+
+```bash
+python3 test_anonymize.py
+python3 test_gmail_import.py
+```

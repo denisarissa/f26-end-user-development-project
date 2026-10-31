@@ -48,54 +48,17 @@ def quiet(fn, *args):
 
 # ------------------------------------------------------------- from / to / subject
 
-def test_alternatives_become_comma_or():
-    r = one({"from": "allegro.pl OR ceneo.pl"})
-    assert r.match == {"from": "allegro.pl, ceneo.pl"}, r.match
-    assert one({"to": "(a OR b)"}).match == {"to": "a, b"}
-    assert one({"subject": "a,b , c"}).match == {"subject": "a, b, c"}
-    assert one({"from": "(a OR (b OR c))"}).match == {"from": "a, b, c"}   # flattened
-    assert one({"from": "x"}).match == {"from": "x"}
-    # OR is upper case and whole-word: neither of these is an alternation
-    assert one({"subject": "Ordering"}).match == {"subject": "Ordering"}
-    assert one({"subject": "sport or lifestyle"}).match == {"subject": "sport or lifestyle"}
-
-
-def test_quotes_and_minus_are_approximations():
-    r = one({"from": '"John Smith" OR -spam@x.pl'})
-    assert r.match == {"from": "John Smith, -spam@x.pl"}, r.match
-    assert "quotes" in r.notes and "cannot exclude" in r.notes, r.notes
-    assert r.unsupported == []                 # an approximation, not a dropped criterion
-    # a balanced paren inside one alternative is text, not grouping
-    assert one({"from": "John (work)"}).match == {"from": "John (work)"}
-
-
-def test_gmails_own_notation_inside_the_box():
-    """Real exports carry `from:(a OR b)` in the From property — the prefix is not text."""
-    r = one({"from": "from:(a@x.pl OR b@y.pl)"})
-    assert r.match == {"from": "a@x.pl, b@y.pl"}, r.match     # not `from:(a@x.pl`
-    assert r.name == "from:(a@x.pl OR b@y.pl)", r.name        # and the name says it once
-    assert one({"to": "to:ja@x.pl"}).match == {"to": "ja@x.pl"}
-    assert one({"subject": 'subject:"faktura vat"'}).match == {"subject": "faktura vat"}
-    assert one({"from": "(from:a OR from:b)"}).match == {"from": "a, b"}
-    # a colon that is not this field's own operator stays put
-    assert one({"subject": "Re: faktura"}).match == {"subject": "Re: faktura"}
-
-
-def test_a_quoted_comma_is_one_alternative():
-    """`"Kowalska, Anna"` is one display name; splitting it left both halves unmatchable."""
-    r = one({"from": '"Kowalska, Anna"'})
-    assert r.match == {"from": "Kowalska, Anna"}, r.match     # quotes gone, not stranded
-    assert "reads as OR" in r.notes, r.notes                  # and the loss is stated
-    assert one({"from": '"Kowalska, Anna" OR b@x.pl'}).match == {"from": "Kowalska, Anna, b@x.pl"}
-
-
-def test_several_addresses_in_one_alternative_are_noted():
-    """Gmail ORs `a@x.pl b@y.pl`; a substring cannot, and silence read as "dead filter"."""
-    for value in ("a@x.pl or b@y.pl", "a@x.pl b@y.pl"):
+def test_from_to_subject_pass_through_in_gmails_own_notation():
+    """matcher.py evaluates these boxes the way Gmail does (OR between neighbours, parens,
+    quotes, `-`, the `from:` prefix), so nothing is flattened, approximated or noted."""
+    for value in ("allegro.pl OR ceneo.pl", "(a OR (b OR c))", '"John Smith" OR -spam@x.pl',
+                  "John (work)", '"Kowalska, Anna"', "a@x.pl b@y.pl", "sport or lifestyle",
+                  "from:(a@x.pl OR b@y.pl)", "(from:a OR from:b)"):
         r = one({"from": value})
-        assert r.match == {"from": value} and "several addresses" in r.notes, r.json()
-    assert one({"subject": "sport or lifestyle"}).notes == ""   # only from/to, not subject
-    assert one({"from": "John Smith"}).notes == ""              # a name is not two addresses
+        assert r.match == {"from": value} and r.notes == "" and r.unsupported == [], r.json()
+    assert one({"from": "from:(a@x.pl OR b@y.pl)"}).name == "from:(a@x.pl OR b@y.pl)"  # said once
+    assert one({"subject": "Re: faktura"}).match == {"subject": "Re: faktura"}
+    assert one({"to": "to:ja@x.pl"}).match == {"to": "to:ja@x.pl"}
 
 
 def test_blank_criteria_are_absent():
@@ -461,18 +424,18 @@ def test_the_sample_export_parses_to_its_ten_filters():
     parsed, err = quiet(rules.parse_filters, SAMPLE)
     assert err == "", err
     assert [(r.name, r.actions) for r in parsed] == [
-        ("Faktury", ["label:Faktury", "archive"]),
-        ("Zakupy", ["label:Zakupy"]),
-        ("from:promo@kiosk24.example", ["trash"]),
-        ("Newslettery", ["label:Newslettery", "archive", "markRead"]),
+        ("Invoices", ["label:Invoices", "archive"]),
+        ("Shopping", ["label:Shopping"]),
+        ("from:deals@kiosk24.example", ["trash"]),
+        ("Newsletters", ["label:Newsletters", "archive", "markRead"]),
         ("from:techweekly.example", ["category:promotions"]),
         ("from:hello@techweekly.example", ["category:updates"]),
         ("from:thiago@campus.example", ["forward:backup@mailbox.example"]),
         ("from:campus.example", ["forward:studies@mailbox.example"]),
         ("from:nobody@gone.example", ["star"]),
         ('has:"list:lists.example older_than:1y"', ["trash"])], [(r.name, r.actions) for r in parsed]
-    assert parsed[0].match == {"from": "fakturownia.example, faktury"}, parsed[0].match
-    assert parsed[1].match == {"from": "nordlys.example, kiosk24.example"}, parsed[1].match
+    assert parsed[0].match == {"from": "from:(ledgerly.example OR invoices)"}, parsed[0].match
+    assert parsed[1].match == {"from": "from:(nordlys.example OR kiosk24.example)"}, parsed[1].match
     assert parsed[3].match == {"hasWords": "unsubscribe OR newsletter"}, parsed[3].match
     # only the last one is approximated, and with nothing left it is displayed, never counted
     *exact, lost = parsed

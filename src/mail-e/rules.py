@@ -14,13 +14,11 @@ panel's own form produces, so an existing filter can be run through matcher.py a
 intersected with whatever the form currently matches — that intersection is what the
 panel calls a collision (lookahead/DESIGN.md D14).
 
-The translation is lossy in exactly three places, and says so instead of lying:
+**from / to / subject** pass through verbatim: the panel's boxes speak Gmail's own notation
+(whole words, `OR` between neighbours, quotes, `-`, the `from:` prefix — see matcher.py),
+so `from:(a OR (b OR c))` is evaluated exactly as exported.
 
-  * **from / to / subject.** Gmail writes `a OR b` or `(a OR (b OR c))`; a `Match` field
-    is a comma-separated OR of substrings, so the alternatives are flattened and rejoined
-    with ", ". Quotes around one alternative are dropped (`from:"John Smith"` becomes the
-    substring `John Smith`, which is what it meant); a `-negated` alternative is kept as
-    literal text, because a `Match` field cannot exclude. Both leave a line in `notes`.
+The translation is lossy in exactly two places, and says so instead of lying:
 
   * **hasTheWord / doesNotHaveTheWord.** The query language *is* the one matcher.py
     parses, so words, quotes, braces, OR and `-` pass through untouched. Gmail's search
@@ -66,21 +64,7 @@ def _truthy(value):
 
 # ------------------------------------------------------------------- criteria (1/3)
 
-#: a quoted run first, so `"Kowalska, Anna"` is one name and not two alternatives
-_OR = re.compile(r'"[^"]*"|\bOR\b|,')          # upper case, whole word — Gmail's own rule
 _SPACE = re.compile(r"\s+")
-
-
-def _split_or(value):
-    """Gmail's separators, honouring quotes: `"a, b" OR c` → ['"a, b" ', ' c']."""
-    parts, start = [], 0
-    for m in _OR.finditer(value):
-        if m.group()[0] == '"':
-            continue                           # inside quotes a comma is text, not an OR
-        parts.append(value[start:m.start()])
-        start = m.end()
-    parts.append(value[start:])
-    return parts
 
 
 def _unprefix(value, prop):
@@ -91,31 +75,6 @@ def _unprefix(value, prop):
     nothing (no address contains "from:").
     """
     return value[len(prop) + 1:].lstrip() if value[:len(prop) + 1].lower() == prop + ":" else value
-
-
-def _alternatives(value, prop):
-    """Gmail's `a OR b`, `(a OR (b OR c))`, `a,b` → the list a comma-OR field wants."""
-    alts, notes = [], []
-    for part in _split_or(value):
-        p = _unprefix(part.strip(), prop)
-        # only *unbalanced* parens are grouping — `John (work)` is a substring, not a group
-        while p.startswith("(") and p.count("(") > p.count(")"):
-            p = p[1:].strip()
-        while p.endswith(")") and p.count(")") > p.count("("):
-            p = p[:-1].strip()
-        p = _unprefix(p, prop)                 # `(from:a OR from:b)`: the group came off first
-        if len(p) > 1 and p[0] == p[-1] == '"':
-            p = p[1:-1].strip()
-            notes.append(f'dropped the quotes around "{p}"'
-                         + (", whose comma now reads as OR" if "," in p else ""))
-        elif p.startswith("-"):
-            notes.append(f"kept `{p}` as literal text — a Match field cannot exclude")
-        elif prop in ("from", "to") and "@" in p and _SPACE.search(p):
-            # `a@x.pl or b@y.pl`, `a@x.pl b@y.pl`: Gmail ORs these, a substring cannot
-            notes.append(f"kept `{p}` as one substring — Gmail may read it as several addresses")
-        if p:
-            alts.append(p)
-    return alts, notes
 
 
 # ------------------------------------------------------------------- criteria (2/3)
@@ -219,10 +178,7 @@ def _map(raw):
         value = _crit(raw, prop)
         if not value:
             continue
-        alts, why = _alternatives(value, prop)
-        if alts:
-            match[field] = ", ".join(alts)
-        notes += [f"{prop}: {w}" for w in why]
+        match[field] = value          # Gmail's own notation; matcher.py evaluates it as Gmail does
     for prop, field in _QUERY_FIELDS:
         value = _crit(raw, prop)
         if not value:

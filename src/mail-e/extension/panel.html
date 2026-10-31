@@ -10,12 +10,12 @@
 <div class="wrap">
 
   <header class="head">
-    <h1>mail-E</h1>
+    <h1>mail-E <button type="button" class="unlink" id="details-toggle" hidden aria-pressed="false" title="Show every block at every step, instead of what the current step needs">all details</button></h1>
     <p class="dump" id="dump">Reading the dump…</p>
   </header>
 
   <!-- where the user is on the way to a filter, and what to do next (panel.js renderSteps) -->
-  <nav class="steps" id="steps" aria-label="Where you are"></nav>
+  <nav class="steps" id="steps" aria-label="Where you are" hidden></nav>
 
   <!-- the filter being previewed, in Gmail's notation, and where it comes from -->
   <div class="mirror" id="mirror"></div>

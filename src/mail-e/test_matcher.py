@@ -337,10 +337,11 @@ def test_match_row_15_an_empty_match_matches_everything_and_reports_no_criteria(
     assert m({}, land)["matched"] is True
 
 
-def test_match_row_16_comma_is_or_over_address_and_display_name():
-    assert m({"from": "zalando, amazon"}, amz)["matched"] is True
-    assert m({"from": "zalando, amazon"}, zal)["matched"] is True
-    assert m({"from": "zalando, amazon"}, anna)["matched"] is False
+def test_match_row_16_or_over_address_and_display_name():
+    # the app's row 16 made a comma an OR; Gmail does not (a comma is nothing), `OR` is
+    assert m({"from": "zalando OR amazon"}, amz)["matched"] is True
+    assert m({"from": "zalando OR amazon"}, zal)["matched"] is True
+    assert m({"from": "zalando OR amazon"}, anna)["matched"] is False
     assert m({"from": "Anna"}, anna)["matched"] is True
 
 
@@ -677,37 +678,45 @@ def test_parse_shape_serialises_exactly_like_the_typescript():
     assert "scope" not in json.dumps(parse_query("order receipt"))
 
 
-# ============================================ added: the Unicode folding deviation
+# ================================= added: Gmail's words, probed on the test account 2026-10-31
 
-def test_fold_polish_query_without_diacritics_finds_the_diacritic_body():
+def test_words_are_whole_unicode_runs_and_keep_their_diacritics():
     order = msg(id="pl-1", subject="Potwierdzenie", body="Potwierdzenie zamówienia")
-    assert eval_query(q("zamowienia"), order) is True
-    # folding is not stemming: only the diacritics are ignored, the inflection must agree
-    assert eval_query(q("zamowienie"), order) is False
+    assert words("Łódź zamówienie 8812") == ["łódź", "zamówienie", "8812"]   # the TS gives zam/wienie
+    assert eval_query(q("zamówienia"), order) is True
+    assert eval_query(q("zamowienia"), order) is False     # Gmail: from:wisniewska finds no Wiśniewska
+    assert eval_query(q("zamówienie"), order) is False     # and no stemming either
 
 
-def test_fold_polish_query_with_diacritics_finds_the_bare_body():
-    order = msg(id="pl-2", subject="Sklep", body="Twoje zamowienie jest gotowe")
-    assert eval_query(q("zamówienie"), order) is True
+def test_the_from_box_matches_whole_words_of_name_and_address():
+    ola = msg(id="g-1", frm=("Ola Wiśniewska", "ola.w@mailbox.example"))
+    echo = msg(id="g-2", frm=("Echo Labs", "news@echolabs.example"))
+    assert m({"from": "ola"}, ola)["matched"] is True
+    assert m({"from": "ola"}, echo)["matched"] is False            # no substring: Gmail from:ola = 49
+    assert m({"from": "ola.w@mailbox.example"}, ola)["matched"] is True
+    assert m({"from": "mailbox.example"}, ola)["matched"] is True  # a.b is the run of words a b
+    assert m({"from": "wisniewska"}, ola)["matched"] is False
+    assert m({"from": "Wiśniewska"}, ola)["matched"] is True
 
 
-def test_fold_polish_words_tokenise_whole():
-    assert words("Łódź") == ["lodz"]
-    assert words("zamówienie 8812") == ["zamowienie", "8812"]   # the TS gives zam/wienie here
+def test_the_from_box_is_the_query_language_or_binds_neighbours_comma_is_nothing():
+    anna = msg(id="g-3", frm=("Anna Kowalska", "anna.kowalska@mailbox.example"))
+    jonas = msg(id="g-4", frm=("Jonas Berg", "jonas.berg@mailbox.example"))
+    both = '"anna kowalska" OR "jonas berg"'
+    assert m({"from": both}, anna)["matched"] and m({"from": both}, jonas)["matched"]
+    loose = "anna kowalska OR jonas berg"                          # anna AND (kowalska OR jonas) AND berg
+    assert not m({"from": loose}, anna)["matched"] and not m({"from": loose}, jonas)["matched"]
+    comma = "anna kowalska, jonas berg"                            # four words, all required
+    assert not m({"from": comma}, anna)["matched"] and not m({"from": comma}, jonas)["matched"]
+    assert m({"subject": "invoice OR receipt"}, msg(id="g-5", subject="Your receipt"))["matched"] is True
 
 
-def test_fold_polish_phrase_spans_the_folded_words():
-    invoice = msg(id="pl-3", subject="Faktura", body="Do zaplaty: 249,00 zł")
-    assert eval_query(q('"do zapłaty"'), invoice) is True
-    assert eval_query(q('"zaplaty do"'), invoice) is False
-
-
-def test_fold_applies_to_the_subject_from_and_label_specs_too():
-    order = msg(id="pl-4", subject="Zamówienie 8812", frm=("Księgarnia", "sklep@ksiegarnia.pl"),
-                labels=["Zamówienia"])
-    assert m({"subject": "zamowienie"}, order)["matched"] is True
-    assert m({"from": "ksiegarnia"}, order)["matched"] is True
-    assert m({"label": "zamowienia"}, order)["matched"] is True
+def test_has_the_words_reads_the_from_header_but_not_to():
+    tw = msg(id="g-6", frm=("Tech Weekly", "hello@techweekly.example"), subject="Issue 12",
+             body="This week in tech", to=["me@mailbox.example"])
+    assert eval_query(q("hello"), tw) is True        # Gmail: `hello` finds hello@techweekly.example
+    assert eval_query(q("techweekly"), tw) is True
+    assert eval_query(q("mailbox"), tw) is False     # Gmail: `mailbox` is 842, not 13 000
 
 
 # ================================================== added: the funnel's field order
@@ -729,16 +738,6 @@ def test_parse_deep_nesting_is_dropped_instead_of_blowing_the_stack():
         parse_query(text)                            # no RecursionError
     # a plausible depth still parses normally
     assert parse_query("(" * 20 + "faktura" + ")" * 20) == q("faktura")
-
-
-def test_alternatives_are_split_once_per_spec_not_once_per_message():
-    from matcher import _alternatives
-    _alternatives.cache_clear()
-    spec = ", ".join(f"sender{n}" for n in range(100))
-    for _ in range(50):
-        _matches = _alternatives(spec)
-    assert _alternatives.cache_info().misses == 1, _alternatives.cache_info()
-    assert len(_matches) == 100 and _matches[0] == "sender0", _matches
 
 
 def test_word_split_follows_javascript_whitespace_not_pythons():

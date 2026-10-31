@@ -40,7 +40,7 @@
     PY
 
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --headless --disable-gpu \
-      --allow-file-access-from-files --virtual-time-budget=45000 --dump-dom \
+      --allow-file-access-from-files --force-prefers-reduced-motion --virtual-time-budget=45000 --dump-dom \
       "file://$PWD/extension/test/mirror-harness.html?auto=1&port=8799" \
       | grep '^PASS\|^FAIL'
 

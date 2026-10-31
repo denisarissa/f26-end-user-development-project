@@ -24,14 +24,20 @@ The parser never throws: unbalanced `"`, `(` and `{` close at end of input, a da
 `OR` is dropped, and nesting deeper than `_MAX_DEPTH` is dropped rather than recursed
 into (a pasted run of `(` must not become a RecursionError).
 
-ONE deliberate deviation from the TypeScript: **Unicode folding**. The app tokenises
-maximal [a-z0-9] runs of the lower-cased text, which is fine for its English and Danish
-fixtures but cuts real Polish mail to pieces ('zamówienie' → 'zam' + 'wienie'). Gmail
-itself is diacritic-insensitive, so `fold()` runs first: lower-case, NFKD, drop the
-combining marks, then map the letters NFKD leaves alone (ł ø æ œ ß đ ð þ). The same fold
-is applied to query terms and to the from/to/subject/label specs, so 'zamowienie' finds
-'Zamówienie' and the other way round. It is folding, not stemming: matching stays
-token-exact, so 'zamowienie' still does not find 'zamówienia'.
+Deviations from the TypeScript, each one checked against Gmail's own search over the
+13 000-message test account on 2026-10-31 (`messages.list(q=…)`, paged and counted):
+
+* **No diacritic folding.** Gmail finds 'wiśniewska' for `wiśniewska` and nothing for
+  `wisniewska`; words are maximal Unicode alphanumeric runs of the lower-cased text, so
+  'zamówienie' is one word and only `zamówienie` finds it. Not stemming either: `invoice`
+  does not find 'invoices'.
+* **The From / To / Subject boxes are the same query language, scoped.** Gmail matches
+  whole words, not substrings (`from:kowal` finds no Kowalska, `from:ola` no 'echolabs'),
+  `a.b@c.d` is the run of words a b c d, `OR` binds only its two neighbours and a comma
+  is nothing: `from:(anna kowalska OR jonas berg)` is anna AND (kowalska OR jonas) AND
+  berg — 0 — while `from:("anna kowalska" OR "jonas berg")` is the 193 one means.
+* **"Has the words" also searches the From header** (name and address), not To:
+  `hello` finds hello@techweekly.example, `newsletter` finds newsletter@dailybrief.example.
 
 Two smaller notes: `matching_messages(at=None)` means *no* upper time bound (the TS
 default is the mailbox's simulated `now`, which a real dump does not have), and a blank
@@ -42,25 +48,19 @@ import datetime as dt
 import functools
 import re
 import sys
-import unicodedata
 
 # ----------------------------------------------------------------- folding (D14+)
 
-# NFKD decomposes nothing here, so these are mapped by hand.
-_NO_DECOMPOSITION = str.maketrans({"ł": "l", "ø": "o", "æ": "ae", "œ": "oe",
-                                   "ß": "ss", "đ": "d", "ð": "d", "þ": "th"})
-_WORD_RX = re.compile(r"[a-z0-9]+")
+_WORD_RX = re.compile(r"[^\W_]+")      # Unicode letters and digits; `_` splits like Gmail
 
 
 def fold(s):
-    """Lower-case, strip diacritics, then the letters NFKD leaves alone."""
-    bare = "".join(c for c in unicodedata.normalize("NFKD", s.lower())
-                   if not unicodedata.combining(c))
-    return bare.translate(_NO_DECOMPOSITION)
+    """Lower-case only — Gmail keeps diacritics (see the module docstring)."""
+    return s.lower()
 
 
 def words(s):
-    """Maximal `[a-z0-9]` runs of the folded text (D14)."""
+    """Maximal alphanumeric runs of the lower-cased text (D14)."""
     return _WORD_RX.findall(fold(s))
 
 
@@ -277,7 +277,7 @@ class Msg:
     __slots__ = ("id", "thread_id", "from_name", "from_email", "to", "subject", "body",
                  "received_at", "category", "labels", "starred", "read", "has_attachment",
                  "is_from_me", "is_list", "is_auto", "kind", "location", "size", "system",
-                 "_index", "f_name", "f_email", "f_subject", "f_to")
+                 "_index")
 
     def __init__(self, id, thread_id, from_name, from_email, to, subject, body, received_at,
                  category, labels, starred, read, has_attachment, is_from_me, is_list,
@@ -293,11 +293,10 @@ class Msg:
         # Gmail's system labels, lower-case and without the backslash: inbox, sent, draft,
         # starred, important — what Gmail's "Search: Inbox / Sent Mail / …" listbox reads
         self.system = system
-        # folded once: substring criteria run against every message on every keystroke
-        self.f_name, self.f_email = fold(from_name), fold(from_email)
-        self.f_subject, self.f_to = fold(subject), [fold(r) for r in to]
+        # word indexes, built once: every box is a scoped query over one of them. Gmail's
+        # plain search reads the From header too, but not To (probed 2026-10-31).
         self._index = {scope: _pair(text) for scope, text in (
-            (None, f"{subject}\n{body}"),
+            (None, f"{from_name} {from_email}\n{subject}\n{body}"),
             ("subject", subject),
             ("from", f"{from_name} {from_email}"),
             ("to", " ".join(to)),
@@ -456,31 +455,11 @@ def _searched_in(where, msg):
     return bool(test and test(msg))            # chats / spam / trash / unknown: never
 
 
-@functools.lru_cache(maxsize=1024)
-def _alternatives(spec):
-    """`"a, b"` → `('a', 'b')`, folded: a comma is OR (row 16).
-
-    Cached like `_needle`: the same spec is tested against every message of the dump,
-    once per funnel stage. ponytail: the test itself stays O(alternatives × messages),
-    which only hurts if someone pastes thousands of addresses into one box.
-    """
-    return tuple(a for a in (fold(part.strip())
-                             for part in spec.translate(_JS_SPACE).split(",")) if a)
-
-
-def _matches_address(spec, msg):
-    alts = _alternatives(spec)
-    return not alts or any(a in msg.f_name or a in msg.f_email for a in alts)
-
-
-def _matches_recipients(spec, msg):
-    alts = _alternatives(spec)
-    return not alts or any(any(a in r for r in msg.f_to) for a in alts)
-
-
-def _matches_subject(spec, msg):
-    alts = _alternatives(spec)
-    return not alts or any(a in msg.f_subject for a in alts)
+def _scoped_ok(spec, scope, msg):
+    """A From / To / Subject box: the query language over that header only — whole words,
+    `OR` between neighbours, quotes for a run, a comma is nothing (Gmail, probed 2026-10-31)."""
+    node = _query(spec)
+    return eval_query(_with_scope(node, scope), msg) if node else True
 
 
 def _has_label(label, msg):
@@ -507,12 +486,8 @@ def _query(text):
 
 
 def _field_ok(field, match, msg, mailbox):
-    if field == "from":
-        return _matches_address(match["from"], msg)
-    if field == "to":
-        return _matches_recipients(match["to"], msg)
-    if field == "subject":
-        return _matches_subject(match["subject"], msg)
+    if field in ("from", "to", "subject"):
+        return _scoped_ok(match[field], field, msg)
     if field == "hasWords":
         node = _query(match["hasWords"])
         return eval_query(node, msg) if node else True

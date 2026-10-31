@@ -75,8 +75,9 @@ language inside *has the words* is the app's deliberate subset: words, `OR`, `{a
 are pulled out and the rule is marked *approximated*. Size compares the raw message size,
 the number Gmail's own `larger:`/`smaller:` use.
 `To:` matches To only, not Cc. Contacts are "people you have written to", not Google
-Contacts. Matching folds diacritics (`zamówienie` = `zamowienie`), which Gmail also does,
-but it does not stem (`zamowienia` ≠ `zamowienie`).
+Contacts. Matching keeps diacritics (`wisniewska` finds no Wiśniewska — probed against
+Gmail's own search on 2026-10-31) and does not stem (`invoice` ≠ `invoices`); the From/To/
+Subject boxes match whole words, with `OR` between neighbours and a comma meaning nothing.
 
 **Not stable against Gmail's DOM.** The mirror is built on what Gmail rendered on
 2026-09-24 (`extension/content.js` documents it: classes `aQa`…`aP9`, `bs1`, `btj`, the
