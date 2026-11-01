@@ -113,9 +113,10 @@ messages*, *would mark N unread messages read*.
 - *Has the words* hits that are only in the body (`subject:` restricts it);
 - a From that spans several addresses and domains;
 - other word forms the query misses — nothing is stemmed;
-- and the semantics people trip over, read off the text alone: several words in *Doesn't
+- and the semantics people trip over, read off the text alone (the experiment build shows
+  these as their own block, *Check the wording*): several words in *Doesn't
   have* exclude only mail containing all of them; a comma in From/To/Subject is nothing to
-  Gmail — every word is required, OR is the alternative; lower-case `or` is a plain word; Chats/Spam/Trash always count 0 (they are not in the
+  Gmail — every word is required, OR is the alternative; a lower-case `or` (and `and`, `the`…) is ignored, like in Gmail; Chats/Spam/Trash always count 0 (they are not in the
   dump), *anywhere* counts as All Mail.
 
 **Check with examples** — the verification half, and the reason the panel exists (course

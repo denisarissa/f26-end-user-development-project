@@ -218,15 +218,39 @@ def test_parse_row_13_empty_and_whitespace_only_queries_parse_to_none():
 
 
 def test_parse_row_14_or_binds_tighter_than_implicit_and():
-    assert parse_query("a b OR c d") == {
+    assert parse_query("w x OR y z") == {
         "type": "and",
         "children": [
-            {"type": "term", "text": "a", "phrase": False},
-            {"type": "or", "children": [{"type": "term", "text": "b", "phrase": False},
-                                        {"type": "term", "text": "c", "phrase": False}]},
-            {"type": "term", "text": "d", "phrase": False},
+            {"type": "term", "text": "w", "phrase": False},
+            {"type": "or", "children": [{"type": "term", "text": "x", "phrase": False},
+                                        {"type": "term", "text": "y", "phrase": False}]},
+            {"type": "term", "text": "z", "phrase": False},
         ],
     }
+
+
+def test_parse_quotes_holding_an_or_are_dropped_like_gmail():
+    """Probed 2026-11-01: `"gdynia OR świnoujście"` counts like `gdynia OR świnoujście`,
+    and `"incoming transfer OR payment confirmation"` like the unquoted run — Gmail drops
+    the quotes, it does not split them into two phrases. Without an OR a quote is a phrase."""
+    assert parse_query('"gdynia OR świnoujście"') == parse_query("gdynia OR świnoujście")
+    assert parse_query('subject:"incoming transfer OR payment confirmation"') == \
+        parse_query("subject:(incoming transfer OR payment confirmation)")
+    assert parse_query('"exam room"') == {"type": "term", "text": "exam room", "phrase": True}
+    assert parse_query('"gdynia or świnoujście"')["phrase"] is True   # a small or is no OR
+
+
+def test_parse_bare_stop_words_are_dropped_like_gmail():
+    """Gmail drops a bare `or`, `and`, `the`… (probed 2026-11-01): `hello or hi` is
+    hello AND hi, and only a capital OR alternates. In quotes the word counts again."""
+    both = {"type": "and", "children": [{"type": "term", "text": "hello", "phrase": False},
+                                        {"type": "term", "text": "hi", "phrase": False}]}
+    assert parse_query("hello or hi") == both
+    assert parse_query("hello AND hi") == both
+    assert parse_query("hello Or the hi") == both
+    assert parse_query("from:(anna and kowalska)") == parse_query("from:(anna kowalska)")
+    assert parse_query("the") is None
+    assert parse_query('"or"') == {"type": "term", "text": "or", "phrase": True}
 
 
 def test_parse_row_8_a_quoted_phrase_remembers_it_was_quoted():
@@ -662,11 +686,11 @@ TS_SHAPES = [
     ("from:zalando OR from:amazon",
      '{"children": [{"phrase": false, "scope": "from", "text": "zalando", "type": "term"}, '
      '{"phrase": false, "scope": "from", "text": "amazon", "type": "term"}], "type": "or"}'),
-    ("a b OR c d",
-     '{"children": [{"phrase": false, "text": "a", "type": "term"}, '
-     '{"children": [{"phrase": false, "text": "b", "type": "term"}, '
-     '{"phrase": false, "text": "c", "type": "term"}], "type": "or"}, '
-     '{"phrase": false, "text": "d", "type": "term"}], "type": "and"}'),
+    ("w x OR y z",
+     '{"children": [{"phrase": false, "text": "w", "type": "term"}, '
+     '{"children": [{"phrase": false, "text": "x", "type": "term"}, '
+     '{"phrase": false, "text": "y", "type": "term"}], "type": "or"}, '
+     '{"phrase": false, "text": "z", "type": "term"}], "type": "and"}'),
 ]
 
 

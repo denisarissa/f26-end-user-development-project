@@ -246,12 +246,11 @@
     // …and a DOM palette with neither that paper nor that page in it is not this Gmail's:
     // its page, radius and search box are dropped for the scheme's defaults.
     check('a DOM palette the pixels contradict is not used', t3.page === '' && t3.radius === '' && t3.search === '', t3);
-    check('the header says where the theme came from', /theme from the screen/.test(text('#dump') || ''), text('#dump'));
+    check('the experiment build shows no header line', !text('#dump'), text('#dump'));
     window.__shot = null; // no activeTab grant any more: the DOM sample stands in
     fixtureTheme('#f6f8fc', '#fff', '#1f1f1f');
     await themed();
-    check('without a screenshot the DOM sample is the paper again', themeOf().bg === 'rgb(255, 255, 255)'
-      && /theme from the page/.test(text('#dump') || ''), [themeOf(), text('#dump')]);
+    check('without a screenshot the DOM sample is the paper again', themeOf().bg === 'rgb(255, 255, 255)', themeOf());
 
     showDialog(true);
     await beat();

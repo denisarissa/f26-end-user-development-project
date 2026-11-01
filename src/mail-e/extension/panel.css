@@ -526,3 +526,38 @@ button { font: inherit; border-radius: 0; }
 
 /* experiment build: hidden means hidden, whatever display a class sets */
 [hidden] { display: none !important; }
+
+/* experiment build: a filter that catches nothing is wrong somewhere — say so loudly */
+.zero-box {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 2px solid var(--danger);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--danger) 10%, var(--bg));
+}
+.zero .count { color: var(--danger); font-weight: 600; }
+.zero .count-label { color: var(--danger); }
+.zero-why { margin: 4px 0 0; color: var(--danger); font-weight: 600; font-size: 14px; line-height: 18px; }
+.tune svg { vertical-align: -3px; fill: currentColor; }
+/* experiment build: wording mistakes get the same loud frame as the zero count, in amber */
+.warn-box {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 2px solid var(--amber);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--amber) 12%, var(--bg));
+}
+.warn-box .block-title { color: var(--amber); font-weight: 600; }
+.warn-box .hint-item.warn { font-weight: 600; font-size: 14px; line-height: 18px; }
+/* experiment build: Gmail only flashes a toast when a filter is created — say it plainly */
+.created-box {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+}
+.created-title { margin: 0 0 4px; font: 600 16px/22px var(--title-font); color: var(--accent); }
+.created-what { margin: 2px 0 0; font-size: 14px; line-height: 18px; color: var(--ink); }
+.created-what code { font-size: 13px; }
+.created-note { margin: 6px 0 0; font-size: 13px; line-height: 17px; color: var(--muted); }

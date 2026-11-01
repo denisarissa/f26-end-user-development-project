@@ -329,7 +329,10 @@ class Dump:
                 found = [c for alt in alts for c in difflib.get_close_matches(alt, seen, n=5, cutoff=0.6)]
             else:
                 seen = self.vocab
-                found = sorted({w for word, _ in _looked_for(field, text) if len(word) >= 4
+                # only a word absent from its scope gets neighbours: one that does occur
+                # is not what is wrong with the box (an unquoted phrase, say)
+                found = sorted({w for word, scope in _looked_for(field, text)
+                                if len(word) >= 4 and not any(word in m.index(scope)[1] for m in self.live)
                                 for w in self.by_prefix.get(word[:4], ()) if w != word},
                                key=lambda w: (-seen[w], w))
             self._nearest[key] = [{"text": c, "count": seen[c]} for c in dict.fromkeys(found)][:5]

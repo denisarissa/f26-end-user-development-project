@@ -132,6 +132,13 @@ function el(tag, cls, text) {
   return node
 }
 
+/** Gmail's "search options" icon — the sliders at the right end of its search box. */
+function tuneIcon() {
+  const s = el('span', 'tune')
+  s.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" role="img" aria-label="search options"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"></path></svg>'
+  return s
+}
+
 function fmtDate(ms) {
   const d = new Date(ms)
   const p = (n) => String(n).padStart(2, '0')
@@ -160,27 +167,27 @@ function gmailLink(id) {
 // (Background §2): expected-outcome testing (WYSIWYT), oracle mistakes, liveness,
 // trigger-action bug classes, rule previews before activation.
 const HELP = {
-  dump: `Every number here comes from a local SQLite copy of a mailbox — mail.db, dumped read-only over IMAP with BODY.PEEK (nothing is marked read, nothing written back), or demo.db, a synthetic mailbox of the same shape. The panel never reads Gmail's own list and never writes to Gmail, so a filter can be tested before it exists: feedback before activation, with no side effects (§2.4). The colours are Gmail's own, read off a screenshot of the tab and its DOM, so the test bench reads as part of the editor people already use (hover the line for the sampled colours).`,
-  mirror: `The panel has no fields of its own. A content script reads Gmail's search-options / Create-filter dialog — its nine rows, found by class, label text or row order — and sends a snapshot on every keystroke; on the actions screen it reads the #create-filter hash Gmail itself wrote. Keeping the editor Gmail's own is deliberate: users already know it, so a change in rule correctness is attributable to the preview, not to a new way of writing rules (§2.4), and Gmail's own "matching messages" search is the natural baseline.`,
-  count: `On every edit (debounced ~0.2 s) the mirrored criteria go to the local server, whose matcher is a function-by-function port of the app's query/match semantics: words, OR, {a b}, "phrases", -term, from:/to:/subject: scopes; the From/To/Subject boxes are that same language scoped to their header (whole words, OR between neighbours, a comma is nothing); diacritics kept like Gmail (wisniewska ≠ wiśniewska), nothing stemmed, To: is To only. The count is the live feedback of §2.3 — Tanimoto's level 3: every edit yields new feedback without a run being asked for — which keeps the cost of testing near zero.`,
-  rate: `Share = matches ÷ messages in the dump. ~N/week = matches in the dump's last 13 weeks ÷ 13: a filter acts on new mail only, so the rate, not the total, says how much it will touch. Search vs filter: Gmail drops Date within and Search when the filter is created, so when either is set the panel also counts the filter alone.`,
-  hints: `Each sentence is read off counts the server already returned, and appears only when it applies: the criterion that drops the count to 0 (with the nearest senders or words that do exist), a filter catching a quarter of the mailbox, a criterion that narrows nothing, what one dropped criterion would add, a last match months old, conversations a filter would split, hits only in the body, other word forms nothing stems, and the traps people read wrong — several words in Doesn't have, a comma meaning nothing, lower-case or. Purpose: make the unexpected noticeable instead of relying on the user as the oracle — end users accept wrong values as correct more often than the reverse (Phalgune et al., §2.2) and misread trigger-action rules in known ways (Brackenbury et al.).`,
-  testcases: `Expected-outcome testing in the WYSIWYT tradition (§2.2): mark a message must or must not match, and on every edit the server re-evaluates each case; the verdict line counts met, missed (a must that no longer matches) and unwanted (a must-not that does). Cases live in the panel's localStorage keyed by message id — they persist across edits and sessions, not per filter; clear all resets them. Pairing live feedback with the user's own expectations is what the spreadsheet studies found overconfidence needs (Rothermel et al., §2.3).`,
-  effects: `Once Gmail's actions are ticked, every action gets a row: how many of the caught messages would change state and how many are already there (archived, read, starred, labelled, in that tab), computed per message on the server from the dump's labels and flags. Trash and forward touch every message — trash is recoverable for 30 days, a forwarded copy never — so they are red; what hides or alters mail is amber. Each caught message below carries its own "→" marks or "no change". This is the effect plan the smart-home previews give (FORTNIoT, §2.2): what the rule will do, before it is enabled, with nothing executed.`,
-  steps: `The four steps are read off Gmail's dialog: nothing open or typed (1), the criteria screen (2), the actions screen with nothing ticked (3), with actions ticked (4). The panel itself never does any of it. Why: end users rarely test on their own and skip features that demand attention (Ko et al., §2.2–2.3), so the test bench names the next check instead of waiting to be asked.`,
-  clashes: `Your filter export (filters.xml) is parsed into rules: Gmail's criteria mapped onto the same Match the preview uses, plus an action list, and each rule's match set is precomputed at start. A clash is a set intersection with the current matches; the note says how the two sets sit — inside, covers, or a share. Contradictions are named by the rules module: one trashes what the other labels, two categories for one message, important vs not important, two forward addresses. Gmail never shows this, and no tool in §2.4 does.`,
-  yourfilters: `Every exported filter with what it catches in the dump today. "catches nothing" is a dead rule; "—" means nothing of it could be translated; "approximated" means Gmail operators outside the modelled subset (list:, is:, older_than:, in:, filename:…) were dropped — hover for which — so its count is a translation, not Gmail's answer. Below: pairs of your own filters acting on the same mail, contradictions first. Filter-set health: the global view users never get from per-rule editors.`,
-  breakdown: `The numbers behind the count — the data the hints are read off: the funnel, near-miss counts per criterion, Gmail tabs, risk flags and top senders.`,
-  funnel: `The criteria applied one after another in Gmail's form order: each number is what survives up to that field, so a step that changes nothing is a criterion that narrows nothing. Order-dependent by design, the way Gmail lists the rows; "If you dropped one field" is the order-independent view of the same question.`,
-  without: `For each criterion, how many more messages would match if just that one were dropped — the near-miss count per field. From two criteria up only: with one criterion every other message is a "near miss", which is noise that looks like a finding.`,
-  categories: `The Gmail tab — Primary, Promotions, Social, Updates, Forums — of each matched message, as recorded in the dump (asked for separately, the way the web client searches category:).`,
-  risks: `Action-independent flags from the app's risk model, precomputed per message: unread from a human, looks like a receipt (order, receipt, invoice, faktura…), looks like a booking, from a contact (someone you have written to), mailing list (List-Unsubscribe), auto-generated (Auto-Submitted, no-reply), starred, unread. Amber marks the mail a destructive action would hurt; on the actions screen these become the "would trash N that look like receipts" sentences.`,
-  senders: `Senders of the matched mail by count, with the address: a From: rule is written against the address, and one display name can hide several of them.`,
-  nearmisses: `The newest messages that fail exactly one criterion, each saying which — the mail a small edit would pull in. A why-not view: it shows an edit's effect before the edit is made, per message, in the spirit of the program-difference views of TapDiff (§2.2).`,
-  sample: `The newest matches (up to 50) with sender, date, subject, state and risk marks, and a link into Gmail — meaningful on your own dump; the demo's ids are nobody's. Unread rows are bold and read rows tinted, as in Gmail's own list. The must / must-not buttons on every row are where test cases are made: a listed message is one click from being an expectation.`,
+  mirror: `Your filter, written the way Gmail reads it. The panel copies what you type into Gmail's filter form — you never type here.`,
+  count: `How many emails in this mailbox your filter would catch right now. It changes as you type. 0 means something in the filter is wrong.`,
+  rate: `What share of the whole mailbox that is, and roughly how many emails a week the filter would act on.`,
+  wording: `Common mistakes in how a filter is written. Gmail needs OR in capital letters, ignores the word "and", takes a comma for nothing, and needs quotes around a phrase of several words.`,
+  hints: `When a box catches nothing, these are the closest names or words that do exist in the mailbox. Check your spelling against them.`,
+  testcases: `Mark an email as "must match" or "must not match". After every change the panel tells you whether your filter still gets those right.`,
+  effects: `What each ticked action would do to the caught emails: how many would change, and how many are already that way.`,
+  steps: `Where you are: nothing typed yet, writing the criteria, or choosing actions. The panel says what to check next.`,
+  clashes: `Your other filters that act on some of the same emails, and whether they would disagree with this one.`,
+  yourfilters: `All your existing filters, and how many emails each one catches today.`,
+  breakdown: `The numbers behind the count, box by box.`,
+  funnel: `How many emails are left after each box of the form, in order. A box that changes nothing is not narrowing anything.`,
+  without: `How many more emails you would catch if you removed one box.`,
+  categories: `Which Gmail tab the caught emails are in: Primary, Promotions, Social, Updates or Forums.`,
+  risks: `Things to be careful with among the caught emails: unread mail from a person, receipts, bookings, mail from people you write to.`,
+  senders: `Who sent the caught emails, with their addresses and how many each. Use it to find an address or to compare senders.`,
+  nearmisses: `Emails that miss your filter by just one box — what a small change would add.`,
+  sample: `The newest emails your filter catches, so you can see whether they look right.`,
 }
 
-/** A "?" that explains, on hover or focus, how a block is computed and why it is there. */
+/** A "?" that explains, on hover or focus, what a block shows and how to use it. */
 function help(key) {
   const b = el('button', 'help', '?')
   b.type = 'button'
@@ -337,10 +344,11 @@ function paintBanner() {
   const criteria = gmailCriteria(readMatch())
   const any = Object.keys(readMatch()).length > 0
   if (!m && !any) {
-    box.append(el('span', null,
-      state.gmail === 'no-tab' ? 'No Gmail tab open — open mail.google.com in this window.'
-      : state.gmail === 'no-script' ? "A Gmail tab is open but mail-E is not running in it — reload the Gmail tab (an extension reload takes the content script out of it)."
-      : "No filter yet — open Gmail's search options (▾ in the search box) or Create filter and start typing."), help('mirror'))
+    const text = el('span')
+    if (state.gmail === 'no-tab') text.textContent = 'No Gmail tab open — open mail.google.com in this window.'
+    else if (state.gmail === 'no-script') text.textContent = "A Gmail tab is open but mail-E is not running in it — reload the Gmail tab (an extension reload takes the content script out of it)."
+    else text.append('No filter yet — click the ', tuneIcon(), ' icon at the right end of Gmail\'s search box (or Create filter) and start typing.')
+    box.append(text, help('mirror'))
     return
   }
   box.append(el('span', null, !m ? "Gmail's dialog is closed — last filter:"
@@ -359,6 +367,9 @@ function onSnapshot(snap) {
   scheduleTheme()
   clearTimeout(closing)
   if (!snap.open) {
+    // "Create filter" was the last click: say so, with what the filter is — Gmail only
+    // flashes a toast. Kept until the dialog opens again.
+    if (snap.created && state.mirror) state.created = { match: state.mirror.match, actions: state.mirror.actions, count: state.result ? state.result.count : null }
     // Dialog gone: keep the values, the numbers stay about the last filter. Held back a
     // moment, because Gmail swaps its criteria and actions screens (and the back arrow
     // between them) through an instant with no dialog on screen at all — the full report
@@ -366,6 +377,7 @@ function onSnapshot(snap) {
     closing = setTimeout(() => { state.mirror = null; renderBanner(); render() }, 250)
     return
   }
+  state.created = null
   const prev = state.mirror
   // An empty match on the actions screen is "content.js could not read the criteria", never
   // "no criteria": a criteria screen always reports all five text fields, blank or not, and
@@ -678,19 +690,18 @@ async function loadStats() {
 
 // ------------------------------------------------------------------ rendering
 
-/** The header line: what the dump holds, and where the colours came from. */
+/** The header line. Experiment build: no mailbox stats, theme source or version — nothing
+ *  competes with the count. Only the site-access button appears, and only when needed. */
 function renderDump() {
   const s = state.stats
   if (!s) return
-  const version = EXT?.runtime?.getManifest ? ' · v' + EXT.runtime.getManifest().version : ''
-  $('dump').textContent = nf.format(s.total) + ' messages · ' + s.from + ' → ' + s.to + ' · ' + nf.format(s.contacts) + ' contacts'
-    + (state.themeSource ? ' · theme from ' + state.themeSource : '') + version
-  $('dump').title = state.themeDetail || ''
-  $('dump').append(' ', help('dump'))
+  $('dump').textContent = ''
+  $('dump').hidden = true
   // Chrome can withhold <all_urls> ("site access: on click"), and then the screenshot
   // fails with its activeTab wording. permissions.request lifts a withheld host
   // permission — from a click, so it is a button, not an automatic retry.
   if (state.themeError && /activeTab|all_urls/.test(state.themeError) && EXT?.permissions?.request) {
+    $('dump').hidden = false
     const fix = el('button', 'unlink', 'allow site access for the theme')
     fix.type = 'button'
     fix.title = state.themeError
@@ -702,7 +713,7 @@ function renderDump() {
         renderDump()
       }
     })
-    $('dump').append(' · ', fix)
+    $('dump').append(fix)
   }
 }
 
@@ -719,11 +730,83 @@ function errorBlock(error) {
   return box
 }
 
+/** The count. At 0 with something typed it shouts: a filter that catches nothing is wrong
+ *  somewhere, and the funnel says in which box the count drops to 0. */
 function countBlock(r) {
-  const head = el('div', 'summary')
-  head.setAttribute('aria-live', 'polite')
+  const zero = (r.funnel || []).length > 0 && r.count === 0
+  const head = el('div', 'summary' + (zero ? ' zero' : ''))
+  head.setAttribute('aria-live', zero ? 'assertive' : 'polite')
   head.append(el('span', 'count', nf.format(r.count)), el('span', 'count-label', 'messages would be caught'))
-  return head
+  if (!zero) return head
+  const at = r.funnel.find((f) => f.count === 0)
+  const box = el('div', 'zero-box')
+  box.append(head, el('p', 'zero-why', 'Nothing would be caught — something in this filter is wrong.'
+    + (at ? ' The count drops to 0 at “' + labelOf(at.field) + '”.' : '')))
+  return box
+}
+
+/** Mistakes in how a box is written, read off its text alone. Gmail says nothing about
+ *  any of them: it drops a bare or / and (every word is then required), takes a comma
+ *  for nothing, and lets OR join only the two words next to it (probed 2026-11-01). */
+function wordingHints(q) {
+  const out = []
+  const boxes = ['from', 'to', 'subject', 'hasWords', 'doesntHave'].filter((k) => (q[k] || '').trim())
+  const name = (k) => '“' + labelOf(k) + '”'
+  const where = (rx) => boxes.find((k) => rx.test(q[k]))
+  const lowerOr = where(/(^|[\s({])(or|Or|oR)(?=$|[\s)}])/)
+  if (lowerOr) out.push(['warn', 'Gmail ignores “or” in small letters, so every word in ' + name(lowerOr) + ' is required. For either/or write OR in capitals: hello OR hi'])
+  const and = where(/(^|[\s({])and(?=$|[\s)}])/i)
+  if (and) out.push(['warn', 'Gmail has no AND — it ignores the word in ' + name(and) + '. A space between two words already means both: hello hi'])
+  const comma = where(/,/)
+  if (comma) out.push(['warn', 'A comma in ' + name(comma) + ' means nothing to Gmail — every word is required. For either/or write OR: nordlys OR kiosk24'])
+  // OR joins only the two words next to it: a side with several bare words is a phrase
+  // that wanted quotes. Quoted runs, brackets and scoped terms end a side.
+  for (const k of boxes) {
+    const toks = q[k].match(/"[^"]*"?|[(){}]|[^\s(){}"]+/g) || []
+    const bare = (t) => t !== 'OR' && !/^["(){}]/.test(t) && !t.includes(':')
+    const run = (i, step) => { let n = 0; for (let j = i + step; j >= 0 && j < toks.length && bare(toks[j]); j += step) n++; return n }
+    if (toks.some((t, i) => t === 'OR' && (run(i, -1) > 1 || run(i, 1) > 1))) {
+      out.push(['warn', 'OR joins only the two words next to it: in ' + name(k) + ' a phrase of several words is split up. Put each phrase in quotes: "incoming transfer" OR "payment confirmation"'])
+      break
+    }
+  }
+  return out
+}
+
+function wordingBlock(r) {
+  const items = wordingHints(r.match || {})
+  if (!items.length) return null
+  const box = el('div', 'block warn-box')
+  const list = el('ul', 'hints')
+  for (const [, text] of items) list.append(el('li', 'hint-item warn', text))
+  box.append(blockTitle('Check the wording', 'wording'), list)
+  return box
+}
+
+/** After "Create filter": Gmail only flashes a toast, so the panel says what was created —
+ *  the criteria, the actions, how many messages match today, and that a filter acts on
+ *  new mail from now on. Shown until Gmail's dialog opens again. */
+function createdBlock() {
+  const c = state.created
+  if (!c) return null
+  const box = el('div', 'created-box')
+  box.append(el('p', 'created-title', '✓ Filter created'))
+  const what = el('p', 'created-what', 'Catches: ')
+  what.append(el('code', null, gmailCriteria(c.match) || 'every email'))
+  box.append(what)
+  const acts = mirrorActionList(c.actions || {}).map((a) => {
+    const [k, v] = a.split(/:(.*)/)
+    return k === 'label' ? 'apply the label “' + v + '”' : k === 'category' ? 'categorise as ' + v
+      : k === 'forward' ? 'forward to ' + v : ACTION_LABEL[k] || k
+  })
+  box.append(el('p', 'created-what', 'Gmail will: ' + (acts.length ? acts.join(', ') : 'nothing — no action was ticked')))
+  const retro = c.actions && c.actions.retroactive && c.actions.retroactive.checked
+  if (c.count != null) {
+    box.append(el('p', 'created-note', nf.format(c.count) + ' messages match it today. A filter acts on new emails from now on'
+      + (retro ? ' — and, as “Also apply filter” was ticked, Gmail has just applied it to those too.'
+        : '; the existing ones stay as they are, unless “Also apply filter to matching conversations” was ticked.')))
+  }
+  return box
 }
 
 /** Things to check, cut down to one kind: the nearest values that do occur, for a box
@@ -818,12 +901,7 @@ function hints(r) {
   if (!/\bOR\b|[{"]/.test(dh) && dh.split(/\s+/).filter(Boolean).length >= 2) {
     out.push(['warn', '“Doesn\'t have” with several words excludes only messages that contain all of them'])
   }
-  for (const key of ['from', 'to', 'subject']) {
-    if ((q[key] || '').includes(',')) out.push(['warn', 'a comma in ' + quote(key) + ' is nothing to Gmail — every word is required; write OR'])
-  }
-  if (['hasWords', 'from', 'to', 'subject'].some(k => /(^|\s)or(\s|$)/.test(q[k] || ''))) {
-    out.push(['warn', '“or” in lower case is a plain word — write OR'])
-  }
+  out.push(...wordingHints(q))
   if (['chats', 'spam', 'trash'].includes(q.searchIn)) {
     out.push(['warn', 'Chats, Spam and Trash are not in the mailbox copy — always 0'])
   }
@@ -1488,8 +1566,8 @@ function paint() {
   // Experiment build: only the three features under test — the count, close matches
   // for a typo, and the top senders. The other blocks stay defined but are not shown.
   const typed = (r.funnel || []).length > 0
-  const blocks = [countBlock(r)]
-  if (typed) blocks.push(typoBlock(r), sendersBlock(r))
+  const blocks = [createdBlock(), countBlock(r)]
+  if (typed) blocks.push(wordingBlock(r), typoBlock(r), sendersBlock(r))
   out.append(...blocks.filter(Boolean))
 }
 

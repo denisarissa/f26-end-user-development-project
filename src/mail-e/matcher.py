@@ -38,6 +38,12 @@ Deviations from the TypeScript, each one checked against Gmail's own search over
   berg — 0 — while `from:("anna kowalska" OR "jonas berg")` is the 193 one means.
 * **"Has the words" also searches the From header** (name and address), not To:
   `hello` finds hello@techweekly.example, `newsletter` finds newsletter@dailybrief.example.
+* **Bare stop words are dropped** (`STOP_WORDS`, probed 2026-11-01): `hello or hi` and
+  `hello and hi` are both hello AND hi; only a capital `OR` alternates. In quotes they
+  count again.
+* **Quotes around a run that holds an `OR` are dropped** (probed 2026-11-01):
+  `"gdynia OR świnoujście"` counts like `gdynia OR świnoujście`, and `"incoming transfer
+  OR payment confirmation"` like the unquoted run — 0, not the two phrases.
 
 Two smaller notes: `matching_messages(at=None)` means *no* upper time bound (the TS
 default is the mailbox's simulated `now`, which a real dump does not have), and a blank
@@ -52,6 +58,14 @@ import sys
 # ----------------------------------------------------------------- folding (D14+)
 
 _WORD_RX = re.compile(r"[^\W_]+")      # Unicode letters and digits; `_` splits like Gmail
+
+# Bare words Gmail's search drops (probed 2026-11-01 with `from:(anna <w> kowalska)`: the
+# count stays at `from:(anna kowalska)` for these, falls to 0 for 'but', 'if', 'not',
+# 'no', 'will', 'has', 'you', 'me', 'my', 'we', 'all', 'any', 'subject'…). So `hello or
+# hi` is hello AND hi, `exam AND room` is exam AND room, and only a capital `OR` alternates.
+# In quotes a stop word is a word again: `from:(anna "or" kowalska)` is 0.
+STOP_WORDS = frozenset("a an and are as at be by for from i in is it of on or that the "
+                       "this to was with what which who how about".split())
 
 
 def fold(s):
@@ -103,7 +117,16 @@ def _tokenize(q):
             text = q[start:i]
             if i < n:
                 i += 1                      # closing quote (absent = closes at end of input)
-            out.append(("phrase", text))
+            if "OR" in text.split():
+                # Gmail drops the quotes around a run that holds an OR: `"gdynia OR
+                # świnoujście"` counts like `(gdynia OR świnoujście)` (probed 2026-11-01);
+                # the group keeps a `subject:` in front of it over the whole run
+                out.append(("(",))
+                for w in text.split():
+                    _push_word(out, w)
+                out.append((")",))
+            else:
+                out.append(("phrase", text))
         elif c == "-" and i + 1 < n and not _NO_NEGATE.match(q[i + 1]):
             out.append(("not",))
             i += 1
@@ -126,7 +149,7 @@ def _push_word(out, word):
         rest = scoped.group(2)
     if rest == "OR":
         out.append(("or",))
-    elif rest:
+    elif rest and fold(rest) not in STOP_WORDS:
         out.append(("word", rest))
 
 

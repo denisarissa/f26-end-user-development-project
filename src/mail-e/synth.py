@@ -321,10 +321,10 @@ def build(path, seed=7, n=13000):
                 times.append(times[-1] + dt.timedelta(minutes=r.randint(20, 3 * 24 * 60)))
             shift = max(dt.timedelta(0), times[-1] - END + dt.timedelta(minutes=5))
             subjects, core = FAMILIES[fam]
-            subject = r.choice(subjects).format_map(values(r, t0, sender))
+            v = values(r, t0, sender)       # one draw per thread: the route, hotel, package, course,
+            subject = r.choice(subjects).format_map(v)   # role… in the subject is the one in the body
             for i, when in enumerate(t - shift for t in times):
                 mine = mode == 2 and i % 2 == 1
-                v = values(r, when, sender)
                 if mine:
                     text = f"Hi {v['first']},\n{r.choice(AEN)}\n\nMe"
                     msgs.append(message(r, thread, when, ME, [sender], "Re: " + subject,

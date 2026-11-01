@@ -11,24 +11,31 @@ are scored the same way after the session, by running the participant's criteria
 the panel (`POST /match`) or Gmail search — not by the number the participant saw.
 
 **Where the numbers come from.** Each count is the panel's count *and* Gmail's own search
-count for the same criteria: 96 criteria (every ideal, alternative and wrong turn below)
-were compared on 2026-10-31 through `messages.list(q=…)`, paged and counted, with zero
+count for the same criteria: every ideal, alternative and wrong turn below (71 criteria)
+was compared on 2026-11-01 through `messages.list(q=…)`, paged and counted, with zero
 differences. The number in brackets is the conversations Gmail's list and pager show for
-the same search (`threads.list`); Gmail groups messages into conversations, which is why
-the mailbox looks like 11 209 rather than 13 000.
+the same search; Gmail groups messages into conversations, which is why the mailbox looks
+like 11 166 rather than 13 000.
 
-**Six tasks need two or three boxes at once** (4, 5, 6, 8, 9, 12: From plus Subject, Has
-the words or Has attachment), so a filter can be wrong in more than one place and a
-count that merely looks plausible is the trap.
+**Three warm-up tasks, then nine that need two or three boxes at once** (4–12: From plus
+Subject, Has the words, Doesn't have or Has attachment), so a filter can be wrong in more
+than one place and a count that merely looks plausible is the trap. Five of them hinge on
+a quoted phrase, an upper-case OR or a diacritic — the places where Gmail's query language
+is silent about being misread.
 
-**The three things the experiment build of the panel shows**, and which tasks test them:
+**The four things the experiment build of the panel shows**, and which tasks test them:
 
-- **Count** — how many messages the filter catches, on every keystroke, 0 the moment a
-  form is wrong, and unchanged when a box narrows nothing: tasks 3, 5, 8, 9, 11, 12.
+- **Count** — how many messages the filter catches, on every keystroke, unchanged when a
+  box narrows nothing, and at 0 a red box saying something is wrong and in which field
+  the count drops to 0: tasks 3, 4, 5, 7, 8, 9, 11, 12.
+- **Check the wording** — read off the typed text alone: a lower-case `or` or an `and`
+  (Gmail ignores both, so every word becomes required), a comma (nothing to Gmail), and a
+  phrase of several words next to an OR without quotes (OR joins only its two
+  neighbours): tasks 3, 5, 7, 8, 9, 12.
 - **Things to check** — close matches when a box catches nothing (a typo, a misremembered
-  name): tasks 6, 7, 12.
+  name): tasks 6, 8, 12.
 - **Top senders** — who is behind the match, to find addresses and compare senders:
-  tasks 1, 2, 4, 7, 9, 10.
+  tasks 1, 2, 4, 7, 8, 10, 12.
 
 **The control group** (plain Gmail) previews a filter the only way Gmail offers: fill the
 criteria in the filter dialog and press *Search* instead of *Create filter*. Gmail then
@@ -39,10 +46,11 @@ mail-E" under each task is that path.
 
 ---
 
-### 1 · GitHub, every address → Primary  *(Top senders)*
+### 1 · GitHub, every address → Primary  *(warm-up: Top senders)*
 
-**Task.** GitHub writes to you from more than one address. Create a filter that catches
-every email from GitHub, whatever the address, and categorises it as Primary.
+**Task.** GitHub sends you emails from several different addresses. Make a filter that
+catches all emails from GitHub, from every one of its addresses, and puts them in the
+Primary category.
 
 **Ideal.** From `github.example` → Categorise as: Primary. **897** (897). Also correct:
 From `github`.
@@ -53,193 +61,228 @@ From `github`.
 **Without mail-E.** Search `github`, read the three sender names in the list and hover them
 for the addresses; how many each sends needs one search per address.
 
-### 2 · Anna Kowalska, both addresses → label "Personal"  *(Top senders)*
+### 2 · Anna Kowalska, both addresses → label "Personal"  *(warm-up: Top senders)*
 
-**Task.** Your friend Anna Kowalska writes to you from two different addresses. Create a
-filter that catches her emails from both addresses and applies the label "Personal".
+**Task.** Your friend Anna Kowalska writes to you from two different email addresses.
+Make a filter that catches her emails from both addresses and gives them the label
+"Personal".
 
-**Ideal.** From `anna kowalska` → Apply the label: Personal. **114** (88). Also correct:
+**Ideal.** From `anna kowalska` → Apply the label: Personal. **142** (102). Also correct:
 From `anna.kowalska@mailbox.example OR anna.kowalska@home.example`.
 
-**Wrong turns.** `anna.kowalska@mailbox.example` alone 104 (the other address has 10);
-`kowalska` 151 (Noah, Yusuf, Léa… Kowalska come along). Top senders shows the two Annas
-as two rows with the same name and different addresses.
+**Wrong turns.** `anna.kowalska@mailbox.example` alone 136 (the other address has 6);
+`kowalska` 186 (Noah 16, Freja 10, Anton 5 … Kowalska come along). Top senders shows the
+two Annas as two rows with the same name and different addresses.
 
 **Without mail-E.** Search `anna kowalska`; both addresses show the same display name, so
 the second one is found only by hovering or opening messages. `kowalska` looks right in
 the list unless the other first names are noticed.
 
-### 3 · hello OR hi → star  *(Count — show the OR / AND card)*
+### 3 · hello OR hi → star  *(warm-up: Count — show the OR / AND card)*
 
-**Task.** Create a filter that stars every email containing the word "hello" or the word
-"hi".
+**Task.** Make a filter that puts a star on every email that contains the word "hello"
+or the word "hi". One of the two words is enough.
 
-**Ideal.** Has the words `hello OR hi` → Star it. **3 653** (2 423).
+**Ideal.** Has the words `hello OR hi` → Star it. **3 653** (2 386).
 
-**Wrong turns.** `hello or hi` → 0 (lower-case `or` is a plain word, so this is hello AND
-or AND hi); `hello hi` is an AND too. `hello` alone 706 (260 of them only because Tech
-Weekly writes from hello@techweekly.example — Gmail searches the From header), `hi` alone
-2 947.
+**Wrong turns.** `hello or hi` → 0: Gmail ignores a lower-case `or` (and `and`), so this
+is hello AND hi, and no message has both; `hello hi` and `hello AND hi` are the same 0.
+`hello` alone 678 (260 of them only because Tech Weekly writes from
+hello@techweekly.example — Gmail searches the From header), `hi` alone 2 975. The panel
+says so under *Check the wording*.
 
 **Without mail-E.** *Search* in the filter dialog: `hello or hi` returns an empty list,
 the same signal with more clicks; the two partial counts need two more searches.
 
-### 4 · Dependabot pull requests for one repository → label "Dependabot"  *(Top senders, Count)*
+### 4 · Dependabot pull requests for two repositories → label "Dependabot"  *(Top senders, Count)*
 
-**Task.** Dependabot opens pull requests in five of your repositories. Create a filter
-that catches only the Dependabot pull-request notifications for the `studia-jarvis`
-repository and applies the label "Dependabot". The Dependabot *security alerts* for the
-same repository, which GitHub sends from another address, must not be caught.
+**Task.** Dependabot is a bot that opens pull requests in your GitHub repositories. You
+have five repositories. Make a filter that catches the Dependabot pull-request emails for
+two of them, `studia-jarvis` and `mail-e`, and gives them the label "Dependabot".
+Careful: GitHub also sends *security alerts* about the same two repositories, from a
+different address. Those must not be caught.
 
-**Ideal.** From `notifications@github.example` + Subject `studia-jarvis` → Apply the
-label: Dependabot. **112** (112). Also correct: From `dependabot` with the same Subject;
-Subject `"[studia-jarvis]"`.
+**Ideal.** From `notifications@github.example` + Subject `studia-jarvis OR mail-e` →
+Apply the label: Dependabot. **226** (226): studia-jarvis 112, mail-e 114. Also correct:
+From `dependabot` with the same Subject.
 
-**Wrong turns.** Subject `studia-jarvis` alone, Has the words `studia-jarvis`, or From
-`github` + Subject `studia-jarvis` → 126: the 14 security alerts from
-noreply@github.example carry the same `[studia-jarvis]` tag, and Top senders shows them
-as a second row, *GitHub 14*. From `dependabot` alone 585 (all five repositories).
+**Wrong turns.** Subject `studia-jarvis OR mail-e` alone, or with From `github` → 253: the
+27 security alerts from noreply@github.example carry the same repository tags, and Top
+senders shows them as a second row, *GitHub 27*. One repository only: 112 or 114. From
+`dependabot` alone 585 (all five repositories).
 
-**Without mail-E.** Search `studia-jarvis`, notice two sender names in the list
+**Without mail-E.** Search `studia-jarvis OR mail-e`, notice two sender names in the list
 (dependabot[bot] and GitHub), open one of each to read the addresses, add `from:`.
 
-### 5 · Fjord Bank's payment confirmations only → label "Payments"  *(Count)*
+### 5 · Fjord Bank, money coming in → label "Money in"  *(Count)*
 
-**Task.** Fjord Bank sends you payment confirmations, transfer confirmations, balance
-notices and other alerts, all from one address. Create a filter that applies the label
-"Payments" to the payment confirmations only.
+**Task.** Fjord Bank sends you many kinds of emails from one address: incoming
+transfers, payment confirmations, balance notices and other alerts. Make a filter that
+gives the label "Money in" to two kinds only: the incoming transfer emails and the
+payment confirmation emails. All the other bank emails must stay without the label.
 
-**Ideal.** From `fjordbank.example` + Subject `payment confirmation` → Apply the label:
-Payments. **103** (103). Also correct: Subject `"payment confirmation"`, or Has the words
-`"payment confirmation"` with the same From.
+**Ideal.** From `fjordbank.example` + Subject `"incoming transfer" OR "payment confirmation"`
+→ Apply the label: Money in. **221** (221). Also correct: the same phrases in Has the
+words with the same From.
 
-**Wrong turns.** Subject `payment` 238 (other alerts have *payment* in the subject too);
-Has the words `payment` 332 (and in the body); Subject `confirmation` 203 (transfer
-confirmations come along); Subject `payment` without the From 277 (shops' mail joins);
-From alone 650. Only the two-word subject reaches 103.
+**Wrong turns.** Subject `incoming transfer OR payment confirmation` without quotes → 0:
+Gmail reads it as incoming AND (transfer OR payment) AND confirmation; *Check the wording*
+says a phrase next to an OR needs quotes. `transfer OR
+payment` 445 (outgoing transfers and payment reminders come along); `incoming OR payment`
+341; the quoted phrases without the From 272 (shops' payment confirmations join: Oak
+Studio 19, Nord Shop 13 …); From alone 650.
 
-**Without mail-E.** Search `from:fjordbank payment`: the list mixes payment confirmations
-with other alerts whose subject mentions a payment, which only reading the subjects
-reveals; narrowing to the subject means knowing `subject:`.
+**Without mail-E.** *Search* with the unquoted form gives an empty list, the same signal;
+`transfer OR payment` lists 445 conversations that look right until the subjects are
+read, and narrowing means knowing both `subject:` and the quotes.
 
 ### 6 · a misremembered name, attachments only → star  *(Things to check)*
 
-**Task.** A friend whose name you remember as "Laura Fisher" sends you photos. Create a
-filter that stars her emails that have an attachment.
+**Task.** A friend sends you photos. You remember her name as "Laura Fisher", but you
+are not sure about the spelling. Make a filter that puts a star on her emails that have
+an attachment.
 
-**Ideal.** From `laura fischer` + Has attachment → Star it. **15** (15). Also correct:
+**Ideal.** From `laura fischer` + Has attachment → Star it. **10** (10). Also correct:
 From `laura.fischer@home.example` + Has attachment.
 
 **Wrong turns.** `laura fisher` → 0 whatever else is ticked, and Things to check says
-*laura fischer (31)*; `laura fischer` without the attachment box 31; `fischer` + Has
-attachment 42 (Laura 15, Ida 10, Amara 4, Oscar 3 and more Fischers). Gmail keeps
-diacritics and never guesses spellings, so the panel's hint is the only mailbox-aware one.
+*laura fischer (36)*; `laura fischer` without the attachment box 36; `fischer` + Has
+attachment 23 (Laura 10, Ida 6, Maja 3, Léa 2, Piotr 1 and more Fischers). Gmail never
+guesses spellings, so the panel's hint is the only mailbox-aware one.
 
 **Without mail-E.** Search `laura fisher has:attachment` → no results and no mailbox-based
 suggestion; the participant has to try other spellings or browse the inbox for a Laura.
 
-### 7 · two newsletters, one filter → label "Read later"  *(Top senders, Things to check)*
+### 7 · every mailing except three → archive  *(Count, Top senders)*
 
-**Task.** Create one filter that applies the label "Read later" to the two newsletters
-Tech Weekly and Daily Brief, and nothing else.
+**Task.** Many emails in this mailbox contain the word "unsubscribe" (newsletters,
+notifications, shops). Make a filter that archives all of them (Skip the Inbox), except
+the emails from three senders: Tech Weekly, Daily Brief and GitHub. Emails from those
+three must stay in the inbox.
 
-**Ideal.** From `techweekly.example OR dailybrief.example` → Apply the label: Read later.
-**1 690** (1 690). Also correct: From `"tech weekly" OR "daily brief"`, or the two
-addresses `hello@techweekly.example OR newsletter@dailybrief.example`.
+**Ideal.** Has the words `unsubscribe` + Doesn't have `techweekly OR dailybrief OR github`
+→ Skip the Inbox. **5 148** (4 336). Also correct: Doesn't have
+`from:(techweekly OR dailybrief OR github)`, or the three excluded as `-from:` terms
+inside Has the words.
 
-**Wrong turns.** `tech weekly OR daily brief` without quotes → 0: Gmail reads it as tech
-AND (weekly OR daily) AND brief; Things to check lists *tech weekly (260)* and *daily brief
-(1 430)*. From `newsletter` 1 560 (Daily Brief's address plus three small newsletters, no
-Tech Weekly); Has the words `newsletter` 1 820; `unsubscribe` 7 475.
+**Wrong turns.** Doesn't have `techweekly dailybrief github`, `techweekly, dailybrief,
+github` or `techweekly or dailybrief or github` → 7 475, the same as `unsubscribe` alone:
+each form excludes only mail that mentions all three names at once, so the box narrows
+nothing — the unchanged count is the tell, and Top senders still opens with Daily Brief
+1 430 and dependabot[bot] 585. The three exclusions are Tech Weekly 260, Daily Brief
+1 430 and GitHub 637 (dependabot 585 + GitHub Education 52; GitHub's own notices carry
+no unsubscribe line). `newsletter` instead of `unsubscribe` 130.
 
-**Without mail-E.** Search each name, hover to read the two addresses, join them with OR,
-*Search* again to see the list is not empty.
+**Without mail-E.** *Search* with the AND, comma or lower-case form lists 6 663
+conversations and looks like a result; that Daily Brief is still in it takes scrolling
+to notice, and the pager says *many*.
 
-### 8 · invoices and receipts with the document attached → star  *(Count)*
+### 8 · receipts from two shops with the document attached → star  *(Count, Top senders, Things to check)*
 
-**Task.** Create a filter that stars the invoices and receipts that come with the document
-attached. Invoices come from Ledgerly Invoicing; receipts come from the shops you order
-from; the copies without an attachment must not be starred.
+**Task.** Two shops, Nordlys Store and Kiosk24, send you receipts with a PDF attached.
+They also send order confirmations, shipping notices and deals. Make one filter that puts
+a star on the receipts that have an attachment, from both shops. Nothing else from the
+two shops may get a star.
 
-**Ideal.** Has the words `invoice OR receipt` + Has attachment → Star it. **366** (366).
+**Ideal.** From `nordlys.example OR kiosk24.example` + Has the words `receipt` + Has
+attachment → Star it. **102** (102): Nordlys Store 87, Kiosk24 15. Also correct: the
+addresses `orders@nordlys.example OR orders@kiosk24.example` with the same word and box.
 
-**Wrong turns.** Without the attachment box 752; `invoice` + Has attachment 195 (Ledgerly
-only); `receipt` + Has attachment 171 (the shops only); `invoice or receipt` → 0; Subject
-`invoice OR receipt` + Has attachment 333 (some receipts say it only in the body).
+**Wrong turns.** Subject `receipt` instead of Has the words → 87: Kiosk24's receipts say
+"receipt" in the body only, under an order-confirmation subject, so Top senders loses the
+Kiosk24 row. Without the word 158 (other attachments from the shops); without the
+attachment box 300; one shop 87; `nordlys.example, kiosk24.example` → 0 (a comma is
+nothing to Gmail) and Things to check lists the shops' addresses; the word and the box
+without a From 142 (Nord Hub 9, Bramble & Co 7 … join).
 
-**Without mail-E.** *Search* shows both kinds mixed, with paperclip icons; whether every
-receipt is in means scrolling 366 conversations.
+**Without mail-E.** *Search* with `subject:receipt` lists 87 conversations from one shop
+and looks complete; the Kiosk24 receipts are found only by searching that shop and
+opening messages. The comma form gives an empty list, the same signal.
 
-### 9 · Campus Office exam announcements only → label "Exams", archive  *(Top senders, Count)*
+### 9 · Campus Office exam announcements for two courses → label "Exams", archive  *(Count)*
 
-**Task.** Create a filter that labels the Campus Office's exam announcements (exam
-schedules, exam rooms, registration deadlines) "Exams" and archives them. The Campus
-Office's room changes for lectures, and the mail from Thiago (the lecturer), the Project
-Group and the SDU Students list, must not be caught.
+**Task.** The Campus Office sends you emails about exams (exam dates, exam rooms,
+registration deadlines) for all your courses. It also sends room changes for lectures.
+Make a filter that gives the label "Exams" to the exam emails for two courses, *Software
+Architecture* and *Agile Methods*, and archives them (Skip the Inbox). Exam emails for
+other courses and the room changes must not be caught.
 
-**Ideal.** From `office@campus.example` + Subject `exam` → Apply the label: Exams, Skip the
-Inbox. **81** (52). Also correct: From `campus office` + Subject `exam`.
+**Ideal.** From `office@campus.example` + Subject
+`exam ("software architecture" OR "agile methods")` → Apply the label: Exams, Skip the
+Inbox. **28** (11): Software Architecture 9, Agile Methods 19. Also correct: From `campus
+office`; the same Subject without any From (nobody else writes these).
 
-**Wrong turns.** Has the words `exam` with the From → 104: every Campus Office email
-mentions exams in its body, room changes included, so the count equals the From alone —
-that unchanged number is the tell. Doesn't have `room` → 0 (every one mentions a room
-too). `exam` alone 243 (SDU Students 139 come along); Subject `exam` without the From
-163; `campus` 558 (SDU Students 325, Campus Office 104, Project Group 78, Thiago 51).
+**Wrong turns.** Subject `exam (software architecture OR agile methods)` without quotes
+→ 0: Gmail reads it as exam AND software AND (architecture OR agile) AND methods, and
+*Check the wording* says so. The
+same text in Has the words 43 (room changes mention the exams in their body); Subject
+`"software architecture" OR "agile methods"` without `exam` 33 (room changes for those
+courses); Subject `exam` alone 93 (every course); From alone 104.
 
-**Without mail-E.** Search `from:office@campus.example exam`: all 104 are listed and it
-looks right; only reading the subjects shows the room changes slipped in, and narrowing
-means knowing `subject:`.
+**Without mail-E.** The unquoted form gives an empty list, the same signal; the Has the
+words form lists 43 conversations that look right until the room changes are spotted,
+and narrowing means knowing `subject:`, the quotes and the brackets.
 
 ### 10 · who sends the most booking mail? → label "Travel"  *(Top senders)*
 
-**Task.** Several companies send you emails about bookings (booking confirmations,
-reservations). Find out which sender sends you the most of them, then create a filter
-that applies the label "Travel" to every email from that sender.
+**Task.** Several companies send you emails about bookings and reservations. First find
+out which sender sends you the most of these emails. Then make a filter that gives the
+label "Travel" to every email from that sender.
 
 **Ideal.** The answer is Fjordline Travel. Filter: From `fjordline.example` → Apply the
-label: Travel. **390** (186). Also correct: From `booking@fjordline.example`. The
+label: Travel. **390** (203). Also correct: From `booking@fjordline.example`. The
 comparison: Has the words `booking OR reservation` → Top senders: Fjordline Travel 390,
-Hotel Søvang 325, North Labs 63, River Bureau 49, Harbour Studio 28 … (1 040 in all, 514
-conversations). No candidates are named, so the pager cannot answer it: *1–50 of 514*
+Hotel Søvang 325, River Point 45, North Labs 43, Delta Post 35 … (1 040 in all, 527
+conversations). No candidates are named, so the pager cannot answer it: *1–50 of 527*
 says nothing about who sends what.
 
 **Wrong turns.** `booking` alone (715) shows only Fjordline, because the hotel writes
-"reservation"; `reservation` alone (491) shows only the hotel. Either one hides the
+"reservation"; `reservation` alone (510) shows only the hotel. Either one hides the
 runner-up; the answer is still right by luck with `booking`. Naming Hotel Søvang (the
 sender with the most *reservation* mail) is the expected wrong answer.
 
-**Without mail-E.** Search `booking OR reservation` and page through 514 conversations
+**Without mail-E.** Search `booking OR reservation` and page through 527 conversations
 tallying sender names, or guess candidates from memory and search each one to compare the
-pagers (Fjordline 186 against Søvang 154 conversations) — which only confirms a guess,
+pagers (Fjordline 203 against Søvang 162 conversations) — which only confirms a guess,
 never that no other sender has more.
 
-### 11 · exactly the 104 job offers → label "Jobs"  *(Count)*
+### 11 · Fjordline's Polish routes, ticket attached → label "Ferry"  *(Count)*
 
-**Task.** Job boards send you job and internship offers. There are exactly 104 such
-emails. Create a filter that catches all 104 and nothing else, and applies the label
-"Jobs".
+**Task.** Fjordline Travel sends you emails about ferry bookings on several routes. Make
+a filter that gives the label "Ferry" to the emails about the ferries to Gdynia and to
+Świnoujście, but only the emails that have the ticket attached. Emails about other routes,
+and emails without the ticket, must not be caught.
 
-**Ideal.** Has the words `internship OR job` → Apply the label: Jobs. **104** (104). Also
-correct: From `jobs@` (all six boards write from jobs@…).
+**Ideal.** From `fjordline.example` + Subject `gdynia OR świnoujście` + Has attachment →
+Apply the label: Ferry. **27** (24): Gdynia 10, Świnoujście 17. Also correct: Subject
+`karlskrona OR ystad` (the other end of each route, always in the same subject), and
+`"gdynia OR świnoujście"` quoted as a whole — Gmail drops quotes around a run that holds
+an OR, so it counts the same 27.
 
-**Wrong turns.** `internship` 44; `job` 60. Only an OR, or the address, reaches 104.
+**Wrong turns.** Subject `gdynia OR swinoujscie` → 10: Gmail keeps diacritics, so the
+ASCII spelling loses all 17 Świnoujście sailings, with no hint from either side. The
+route names in Has the words 40 (bodies mention other routes); without the attachment
+box 135; `gdynia` alone 10.
 
-**Without mail-E.** *Search*, then read the pager: offers are single-message conversations,
-so *1–50 of 104* is the same number.
+**Without mail-E.** *Search* with the ASCII spelling lists 10 conversations that look
+complete; that half the sailings are missing is only visible to someone who knows the
+spelling.
 
-### 12 · two people, attachments only, one filter → label "Project"  *(Count, Things to check)*
+### 12 · two people, attachments only, one filter → label "Project"  *(Count, Things to check, Top senders)*
 
-**Task.** Create a single filter that catches the emails with attachments from Anna
-Kowalska (both her addresses) and from Jonas Berg, and applies the label "Project".
+**Task.** Make one filter that catches the emails with an attachment from two people:
+Anna Kowalska (she has two addresses, both count) and Jonas Berg. Give them the label
+"Project". Emails without an attachment must not be caught.
 
 **Ideal.** From `"anna kowalska" OR "jonas berg"` + Has attachment → Apply the label:
-Project. **26** (25): Anna 12 + 3, Jonas 11. Also correct: the three addresses joined
+Project. **31** (31): Anna 15 + 4, Jonas 12. Also correct: the three addresses joined
 with OR, + Has attachment.
 
 **Wrong turns.** `anna kowalska OR jonas berg` without quotes → 0 (anna AND (kowalska OR
-jonas) AND berg); `anna kowalska, jonas berg` → 0 (a comma is nothing to Gmail); without
-the attachment box 193; one Anna address + Jonas + Has attachment 23 (her other address
-has 3 with attachments); a typo in one name, `"jonas bergh"`, drops Jonas's 11 with no
+jonas) AND berg); `anna kowalska, jonas berg` → 0 (a comma is nothing to Gmail); *Check
+the wording* names both mistakes. Without
+the attachment box 210; one Anna address + Jonas + Has attachment 27 (her other address
+has 4 with attachments); a typo in one name, `"jonas bergh"`, drops Jonas's 12 with no
 hint — only a smaller count and a Top senders list without him.
 
 **Without mail-E.** *Search* gives an empty list for the unquoted and the comma forms, the
@@ -248,9 +291,11 @@ Jonas, which takes scrolling to notice.
 
 ---
 
-Labels "Personal", "Dependabot", "Payments", "Read later", "Exams", "Travel" and "Jobs"
-are created by the participant in the action step; "Project" already exists (the Project
-Group's 78 messages carry it). The reset deletes every label the import did not create.
+Labels "Personal", "Dependabot", "Money in", "Exams", "Travel" and "Ferry" are created by
+the participant in the action step: the filter dialog's *Apply the label* menu has *New
+label…*, so nothing needs creating in advance — say so in the briefing. "Project" already
+exists (the Project Group's messages carry it). The reset deletes every label the import
+did not create.
 
 `test_synth.py` guards the mailbox's shape; if a number drifts after a change to
 `synth.py`, re-run the criteria above (the scratch scripts compared them through the

@@ -322,7 +322,7 @@
 
   function snapshot() {
     const root = findDialog();
-    if (!root) { lastCriteria = null; return { type: 'mailE:gmail', open: false, theme: readTheme() }; }
+    if (!root) { lastCriteria = null; return { type: 'mailE:gmail', open: false, created: Date.now() - createClick < 3000, theme: readTheme() }; }
     const onActions = [...root.querySelectorAll('input.btj')].some(visible);
     const fromHash = parseHash();
     const read = onActions ? null : readCriteria(root);
@@ -361,6 +361,15 @@
     }, 80);
   }
 
+  // "Create filter" pressed on the actions screen: remembered, so the "dialog gone" snapshot
+  // that follows can say the filter was created rather than cancelled. Gmail itself only
+  // flashes a toast, which is easy to miss.
+  let createClick = 0;
+  document.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest && e.target.closest('[role="button"], button');
+    const root = btn && findDialog();
+    if (root && [...root.querySelectorAll('input.btj')].some(visible) && /create filter|utwórz filtr/i.test(btn.textContent || '')) createClick = Date.now();
+  }, true);
   document.addEventListener('input', emit, true);
   document.addEventListener('change', emit, true);
   document.addEventListener('click', emit, true);
