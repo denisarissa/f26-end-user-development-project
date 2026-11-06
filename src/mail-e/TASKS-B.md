@@ -6,6 +6,8 @@ mailbox
 Task *n* here has the shape of task *n* there — the same boxes, the same trap, the same
 panel element under test — with other senders, words and labels, so that a participant who
 did set A in one condition meets the same difficulties with new surface in set B.
+The participant's sheet — the task texts alone, nothing below — is
+[tasks-for-user-B.md](tasks-for-user-B.md).
 
 **Scoring, control path, panel elements:** as in TASKS.md. A task is solved when the saved
 filter's criteria select exactly the ideal set and the action is the one asked; "also

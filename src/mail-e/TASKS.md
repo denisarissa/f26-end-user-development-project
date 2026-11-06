@@ -4,6 +4,8 @@ Twelve filter-writing tasks, and a thirteenth on the date a filter cannot hold, 
 synthetic mailbox `demo.db` (`./synth.py`, seed 7,
 13 000 messages, English, every address ends in `.example`), which is also what the test
 Gmail account holds. Between participants `gmail_reset.py` puts the account back.
+The participant's sheet — the task texts alone, nothing below — is
+[tasks-for-user-A.md](tasks-for-user-A.md).
 
 **Scoring.** Every task has one ideal set of messages. A task is solved when the saved
 filter's criteria select exactly that set and the action is the one asked. Criteria that
