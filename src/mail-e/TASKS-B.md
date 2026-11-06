@@ -1,6 +1,7 @@
 # Experiment tasks — set B
 
-The second task set for the A/B design: twelve tasks over the same synthetic mailbox
+The second task set for the A/B design: twelve tasks, and a thirteenth on the date a filter cannot hold, over the same synthetic
+mailbox
 `demo.db` (`./synth.py`, seed 7, 13 000 messages) as [TASKS.md](TASKS.md), one for one.
 Task *n* here has the shape of task *n* there — the same boxes, the same trap, the same
 panel element under test — with other senders, words and labels, so that a participant who
@@ -17,7 +18,8 @@ Gmail's search on the test account (`messages.list(q=…)` and `threads.list(q=�
 Plain numbers are messages, the number in brackets is the conversations Gmail's list and
 pager show. 91 of the 94 agree to the message. The three that do not are all the
 multi-word *Doesn't have* forms of task 7 — see the box in task 7, it concerns task 7 of
-set A too.
+set A too. Task 13 was added and counted the same way on 2026-11-06 (8 criteria, zero
+differences).
 
 **What differs from set A, said up front.** Task 5 uses the same sender as 5A (Fjord Bank,
 its two other kinds) because no other sender has subject kinds that fall into the
@@ -28,7 +30,7 @@ Task 12 has no person with two addresses (Anna Kowalska is the only one); the tw
 element sits in task 2 (Bramble & Co) and task 8 instead. Task 7 is a smaller set (314
 against 5 148) with the same mechanics.
 
-**Labels** "Shop", "Bots", "Bank", "Campus", "Finance", "Hotels" and "Friends" are created
+**Labels** "Shop", "Bots", "Bank", "Campus", "Finance", "Hotels", "Friends" and "June" are created
 by the participant in the action step (*Apply the label* → *New label…*), as in set A;
 task 1 uses the built-in *Categorise as: Updates*. `gmail_reset.py` deletes every label the
 import did not create.
@@ -300,6 +302,33 @@ Elias Brown 5 … join); `jensen` + Has attachment 26 (Alma Jensen 4 … join).
 same signal; the paperclip icons show attachments; with the typo the list merely lacks
 Piotr, which takes scrolling to notice.
 
+### 13 · Fjordline Travel's June bookings → label "June"  *(Count — the "as a filter" line, Date within)*
+
+**Task.** You want your Fjordline Travel booking emails from June 2026, and only those,
+under the label "June". Set up a filter for that. Before you click *Create filter*, write
+on the sheet how many emails the filter will catch.
+
+**Ideal.** As in 13A: no filter can do it. Gmail drops the *Date within* row when *Create
+filter* is clicked, so From `fjordline` → Apply the label: June is a filter over **390**
+(203): every Fjordline email, and every booking that arrives later. Solved when the
+written number is 390 (or "all of them"), or the participant writes that a filter cannot
+be limited to a month. Not solved when the written number is the search count (45 or 17),
+whether or not the filter is then created.
+
+**Wrong turns.** From `fjordline` + Date within 1 month of 15 Jun 2026 → *Search* shows
+**45** (20) and the participant writes 45; 2 weeks of 15 Jun → 17 (11); the calendar
+month typed as Has the words `after:2026/6/1 before:2026/7/1` → 18 (11) in Gmail's
+search, 0 in the panel (the open point under 13A). Creating the filter with *Also apply
+filter to matching conversations* labels all 390 and keeps labelling.
+
+**With mail-E.** With the date set the summary says 45 messages would be caught and, in
+amber under it, "as a filter: 390 — Gmail keeps neither Date nor Search in a filter"
+(re-read against the build used in the sessions, as for 13A).
+
+**Without mail-E.** *Search* lists 20 conversations and the pager says 20. *Create filter*
+opens the action screen without a word about the date; nothing in Gmail says it was
+dropped.
+
 ---
 
 **Counterbalancing.** With two sets and two conditions, each participant gets one set per
@@ -311,4 +340,7 @@ are the training; the other set's warm-ups are run too, so both blocks open the 
 through `serve.py`'s `Dump.match` and through `users.messages.list` / `users.threads.list`
 with the dialog's notation (`from:(…)`, `subject:(…)`, the words, `-{…}`, `has:attachment`).
 If `synth.py` changes, re-run it; if the *Doesn't have* question above is settled against
-the panel, fix `matcher.py` first and re-count task 7 in both sets.
+the panel, fix `matcher.py` first and re-count task 7 in both sets. Task 13 assumes Gmail's dialog turns
+*Date within 1 month of 15 June* into `after:2026/5/16 before:2026/7/16` (±30 days, both
+ends inclusive, as `matcher.py` counts it) — confirm once in the dialog's search box; the
+number the task scores (390 against 45) does not depend on it.

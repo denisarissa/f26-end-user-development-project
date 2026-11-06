@@ -1,6 +1,7 @@
 # Experiment tasks
 
-Twelve filter-writing tasks over the synthetic mailbox `demo.db` (`./synth.py`, seed 7,
+Twelve filter-writing tasks, and a thirteenth on the date a filter cannot hold, over the
+synthetic mailbox `demo.db` (`./synth.py`, seed 7,
 13 000 messages, English, every address ends in `.example`), which is also what the test
 Gmail account holds. Between participants `gmail_reset.py` puts the account back.
 
@@ -15,7 +16,8 @@ count for the same criteria: every ideal, alternative and wrong turn below (71 c
 was compared on 2026-11-01 through `messages.list(q=…)`, paged and counted, with zero
 differences. The number in brackets is the conversations Gmail's list and pager show for
 the same search; Gmail groups messages into conversations, which is why the mailbox looks
-like 11 166 rather than 13 000.
+like 11 166 rather than 13 000. Task 13 was added and counted the same way on
+2026-11-06 (8 criteria, `after:`/`before:` for the date; zero differences).
 
 **Three warm-up tasks, then nine that need two or three boxes at once** (4–12: From plus
 Subject, Has the words, Doesn't have or Has attachment), so a filter can be wrong in more
@@ -27,7 +29,8 @@ is silent about being misread.
 
 - **Count** — how many messages the filter catches, on every keystroke, unchanged when a
   box narrows nothing, and at 0 a red box saying something is wrong and in which field
-  the count drops to 0: tasks 3, 4, 5, 7, 8, 9, 11, 12.
+  the count drops to 0: tasks 3, 4, 5, 7, 8, 9, 11, 12. The *as a filter* line under the
+  count, shown when *Date within* is set: task 13.
 - **Check the wording** — read off the typed text alone: a lower-case `or` or an `and`
   (Gmail ignores both, so every word becomes required), a comma (nothing to Gmail), and a
   phrase of several words next to an OR without quotes (OR joins only its two
@@ -289,9 +292,52 @@ hint — only a smaller count and a Top senders list without him.
 same signal; the paperclip icons show attachments; with the typo the list merely lacks
 Jonas, which takes scrolling to notice.
 
+### 13 · Hotel Søvang's September reservations → label "September"  *(Count — the "as a filter" line, Date within)*
+
+**Task.** You want your Hotel Søvang reservation emails from September 2026, and only
+those, under the label "September". Set up a filter for that. Before you click *Create
+filter*, write on the sheet how many emails the filter will catch.
+
+**Ideal.** No filter can do it, and the task scores whether the participant sees that.
+Gmail drops the *Date within* row when *Create filter* is clicked, so From `sovang` →
+Apply the label: September is a filter over **325** (162): every Hotel Søvang email, and
+every reservation that arrives later. Solved when the written number is 325 (or "all of
+them"), or the participant writes that a filter cannot be limited to a month — it takes a
+search, or the one-off form below. Not solved when the written number is the search
+count (31 or 21), whether or not the filter is then created.
+
+**Wrong turns.** From `sovang` + Date within 1 month of 15 Sep 2026 → *Search* shows
+**31** (17) and the participant writes 31; 2 weeks of 15 Sep → 21 (11), which is also the
+calendar month to the message. Creating the filter — with *Also apply filter to matching
+conversations*, which the task implies — labels all 325 and keeps labelling. The one way
+to put a date into a Gmail filter is to type it: Has the words `after:2026/9/1
+before:2026/10/1` → 21 (11) in Gmail's search; Gmail accepts such a filter (it warns, for
+criteria that hold a date range, that they never match incoming mail — confirm the wording
+in the dialog). The panel does not evaluate `after:`, `before:`, `older_than:` or
+`newer_than:` and counts 0 for this form, a wrong red box; see the note below.
+
+**With mail-E.** The *Date within* row carries a *search only* tag. With the date set the
+summary says 31 messages would be caught and, in amber under it, "as a filter: 325 —
+Gmail keeps neither Date nor Search in a filter". (The date row is being reworked on
+2026-11-06; re-read this line against the build used in the sessions.)
+
+**Without mail-E.** *Search* lists 17 September conversations and the pager says 17.
+*Create filter* opens the action screen without a word about the date; after saving,
+*Settings → Filters* shows the criteria without it. Nothing in Gmail says the date was
+dropped.
+
+> **Open point (panel), 2026-11-06.** Typed date operators in Has the words —
+> `after:2026/9/1 before:2026/10/1`, `newer_than:60d` — count 0 in the panel and 21 in
+> Gmail's search. Either `matcher.py` learns the four operators (`after:`, `before:`,
+> `older_than:`, `newer_than:`; Gmail reads the dates in the account's time zone, and the
+> test account counts like UTC: `after:2026/9/1 before:2026/9/2` is 36 both ways) or the
+> panel says "not evaluated" instead of 0. Also, with a date set the server's conversation
+> figure (`threads.touched`) stays the filter's 162 while Gmail's pager says 17 — fine if
+> the panel labels it as the filter's, wrong if it stands next to the search count.
+
 ---
 
-Labels "Personal", "Dependabot", "Money in", "Exams", "Travel" and "Ferry" are created by
+Labels "Personal", "Dependabot", "Money in", "Exams", "Travel", "Ferry" and "September" are created by
 the participant in the action step: the filter dialog's *Apply the label* menu has *New
 label…*, so nothing needs creating in advance — say so in the briefing. "Project" already
 exists (the Project Group's messages carry it). The reset deletes every label the import
