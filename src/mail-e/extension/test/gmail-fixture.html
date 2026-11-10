@@ -174,10 +174,23 @@
     check('"2 tygodnie" is 14 days', ((last().match || {}).dateWithin || {}).days === 14, (last().match || {}).dateWithin);
     choose('f-dateWithin', '1 tydzień'); await wait(300);   // "tydzień" ends in "dzień": week must win
     check('"1 tydzień" is 7 days, not 1', ((last().match || {}).dateWithin || {}).days === 7, (last().match || {}).dateWithin);
+    choose('f-dateWithin', '1 miesiąc'); await wait(300);   // Gmail counts months on the calendar, not as 30 days
+    check('"1 miesiąc" is one calendar month, not days',
+      JSON.stringify((last().match || {}).dateWithin) === '{"months":1,"date":"2026-09-20"}', (last().match || {}).dateWithin);
+    choose('f-dateWithin', '1 rok'); await wait(300);
+    check('"1 rok" is 12 months', ((last().match || {}).dateWithin || {}).months === 12, (last().match || {}).dateWithin);
     type('f-date', '20.09.2026'); await wait(300);
     check('DD.MM.YYYY reads day first', ((last().match || {}).dateWithin || {}).date === '2026-09-20', (last().match || {}).dateWithin);
     type('f-date', '20/09/2026'); await wait(300);
     check('DD/MM/YYYY reads day first under lang="pl"', ((last().match || {}).dateWithin || {}).date === '2026-09-20', (last().match || {}).dateWithin);
+    type('f-date', '2025/11/06'); await wait(300);   // what Gmail's calendar writes into the box
+    check('Gmail\'s own YYYY/MM/DD reads as a date', ((last().match || {}).dateWithin || {}).date === '2025-11-06', (last().match || {}).dateWithin);
+    type('f-date', 'October 31, 2026'); await wait(300);   // a date typed by hand
+    check('a month written out reads as a date', ((last().match || {}).dateWithin || {}).date === '2026-10-31', (last().match || {}).dateWithin);
+    type('f-date', '31 października 2026'); await wait(300);
+    check('a Polish month name reads too', ((last().match || {}).dateWithin || {}).date === '2026-10-31', (last().match || {}).dateWithin);
+    type('f-date', 'October 2026'); await wait(300);
+    check('a month without a day is not a criterion', !('dateWithin' in (last().match || {})), last().match);
     type('f-date', '2026-09-20'); await wait(300);
     choose('f-dateWithin', '1 dzień'); await wait(300);
     choose('f-searchIn', 'Odebrane'); await wait(300);

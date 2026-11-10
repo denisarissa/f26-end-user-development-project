@@ -50,6 +50,7 @@ default is the mailbox's simulated `now`, which a real dump does not have), and 
 criterion string is dropped instead of being reported as an always-true criterion —
 the extension sends empty inputs on every keystroke.
 """
+import calendar
 import datetime as dt
 import functools
 import re
@@ -440,22 +441,39 @@ def _day_start(date):
     return int(dt.datetime(day.year, day.month, day.day, tzinfo=dt.UTC).timestamp() * 1000)
 
 
-def _date_spec(value):
-    """Gmail's Date within row as `(start ms, days)`, else None.
+def _count(n, top):
+    return not isinstance(n, bool) and isinstance(n, int) and 1 <= n <= top
 
-    Only a real calendar date makes it a criterion: Gmail's listbox always shows
-    "1 day", and counting a lagging dump against "today ± 1 day" would read 0 by default.
+
+def _add_months(day, n):
+    """The same day of the month `n` months away, clamped to that month's length."""
+    m = day.month - 1 + n
+    y, m = day.year + m // 12, m % 12 + 1
+    return day.replace(year=y, month=m, day=min(day.day, calendar.monthrange(y, m)[1]))
+
+
+def _date_spec(value):
+    """Gmail's Date within row as `(start ms, end ms)` — the first whole UTC day and the
+    one after the last — else None. The row is `{date, days}` or `{date, months}`.
+
+    Gmail's search box shows what the listbox means (read off it 2026-11-09): "2 weeks of
+    2026/09/15" is `after:2026/9/1 before:2026/9/30`, both ends inclusive; "1 month" is a
+    calendar month either side, `after:2026/8/15 before:2026/10/16`, not 30 days. Only a
+    real calendar date makes it a criterion: the listbox always shows "1 day", and counting
+    a lagging dump against "today ± 1 day" would read 0 by default.
     """
     if not isinstance(value, dict):
         return None
-    days = value.get("days")
-    if isinstance(days, bool) or not isinstance(days, int) or not 1 <= days <= 3650:
+    days, months = value.get("days"), value.get("months")
+    if not (_count(days, 3650) ^ _count(months, 120)):          # exactly one span
         return None
     date = value.get("date")
-    if not isinstance(date, str):
-        return None                            # before the cache: a list is unhashable
-    start = _day_start(date)
-    return None if start is None else (start, days)
+    if not isinstance(date, str) or _day_start(date) is None:   # a list is unhashable
+        return None
+    day = dt.date.fromisoformat(date)
+    first, last = ((day - dt.timedelta(days=days), day + dt.timedelta(days=days)) if days
+                   else (_add_months(day, -months), _add_months(day, months)))
+    return _day_start(first.isoformat()), _day_start((last + dt.timedelta(days=1)).isoformat())
 
 
 #: Gmail's "Search:" listbox → the message fact it reads. Chats, Spam and Trash are not
@@ -522,10 +540,10 @@ def _field_ok(field, match, msg, mailbox):
         # strict, like Gmail's own larger: / smaller:
         return msg.size > spec["bytes"] if spec["op"] == "larger" else msg.size < spec["bytes"]
     if field == "dateWithin":
-        start, days = _date_spec(match["dateWithin"])
-        # whole UTC days, both ends inclusive; 0 is a message the dump has no date for
-        return bool(msg.received_at) and (
-            start - days * DAY_MS <= msg.received_at < start + (days + 1) * DAY_MS)
+        start, end = _date_spec(match["dateWithin"])
+        # whole UTC days, both ends inclusive like Gmail's after:/before: pair (the test
+        # account counts like UTC, TASKS.md); 0 is a message the dump has no date for
+        return bool(msg.received_at) and start <= msg.received_at < end
     if field == "searchIn":
         return _searched_in(match["searchIn"], msg)
     if field == "hasAttachment":
@@ -551,8 +569,9 @@ def _expected_of(field, match):
     if field == "size":
         return f"{match['size']['op']} than {match['size']['bytes']} B"
     if field == "dateWithin":
-        days = match["dateWithin"]["days"]
-        return f"within {days} day{'s' if days != 1 else ''} of {match['dateWithin']['date']}"
+        w = match["dateWithin"]
+        n, unit = (w["days"], "day") if w.get("days") else (w["months"], "month")
+        return f"within {n} {unit}{'s' if n != 1 else ''} of {w['date']}"
     return _js(match[field])
 
 

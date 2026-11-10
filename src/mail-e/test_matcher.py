@@ -526,6 +526,25 @@ def test_date_within_is_whole_utc_days_either_side_of_the_date():
     assert m(within(3650, "1970-01-02"), msg(id="dw-8", received_at=0))["matched"] is False
 
 
+def test_date_within_months_are_calendar_months_like_gmail():
+    """Gmail's box for "1 month of 2026/09/15" reads after:2026/8/15 before:2026/10/16 (read
+    off it 2026-11-09): a calendar month either side, both ends inclusive — not 30 days."""
+    month = {"dateWithin": {"months": 1, "date": "2026-09-15"}}
+    aug15, oct16 = DAY_START - 24 * DAY_MS, DAY_START + 38 * DAY_MS     # from 2026-09-08
+    assert m(month, msg(id="dw-m1", received_at=aug15))["matched"] is True
+    assert m(month, msg(id="dw-m2", received_at=aug15 - 1))["matched"] is False
+    assert m(month, msg(id="dw-m3", received_at=oct16 - 1))["matched"] is True
+    assert m(month, msg(id="dw-m4", received_at=oct16))["matched"] is False
+    assert m(month, msg(id="dw-m5"))["criteria"][0]["expected"] == "within 1 month of 2026-09-15"
+    # the 31st clamps to a shorter month; a year is twelve months
+    assert m({"dateWithin": {"months": 1, "date": "2026-03-31"}}, msg(id="dw-m6", received_at=DAY_START - 192 * DAY_MS))["matched"] is True   # 2026-02-28
+    assert m({"dateWithin": {"months": 1, "date": "2026-03-31"}}, msg(id="dw-m7", received_at=DAY_START - 193 * DAY_MS))["matched"] is False  # 2026-02-27
+    # days and months together, or neither, is not a criterion
+    for spec in ({"months": 1, "days": 7, "date": "2026-09-15"}, {"months": 0, "date": "2026-09-15"},
+                 {"months": 121, "date": "2026-09-15"}, {"months": "1", "date": "2026-09-15"}):
+        assert m({"dateWithin": spec}, msg(id="dw-m8"))["criteria"] == [], spec
+
+
 def test_date_within_needs_a_real_date_and_sane_days_to_be_a_criterion():
     x = msg(id="dw-9", day=-100)
     for spec in (None, "", {}, {"days": 1}, {"days": 1, "date": None}, {"days": 1, "date": ""},

@@ -33,9 +33,20 @@ const FIELDS = [
 const SEARCH_ONLY = ['dateWithin', 'searchIn']
 const labelOf = (field) => (FIELDS.find((f) => f[0] === field) || [, , , field])[3]
 
-// Gmail's own listbox wording for the date range, by days.
-const DAYS = { 1: '1 day', 3: '3 days', 7: '1 week', 14: '2 weeks', 30: '1 month',
-  60: '2 months', 180: '6 months', 365: '1 year' }
+// Gmail's listbox by the panel's own <select> value: the span (days, or calendar months —
+// Gmail counts months and years on the calendar) and Gmail's wording for it.
+const SPANS = { 1: [{ days: 1 }, '1 day'], 3: [{ days: 3 }, '3 days'], 7: [{ days: 7 }, '1 week'],
+  14: [{ days: 14 }, '2 weeks'], 30: [{ months: 1 }, '1 month'], 60: [{ months: 2 }, '2 months'],
+  180: [{ months: 6 }, '6 months'], 365: [{ months: 12 }, '1 year'] }
+const spanKey = (w) => Object.keys(SPANS).find((k) => SPANS[k][0].days === w?.days && SPANS[k][0].months === w?.months)
+const spanLabel = (w) => spanKey(w) ? SPANS[spanKey(w)][1] : w?.months ? w.months + ' months' : w?.days + ' days'
+/** The first ms after the range: the day after its last day, UTC. */
+function spanEnd(w) {
+  const d = new Date(w.date + 'T00:00:00Z')
+  if (w.months) d.setUTCMonth(d.getUTCMonth() + w.months)
+  else d.setUTCDate(d.getUTCDate() + w.days)
+  return d.getTime() + 86400000
+}
 
 // Gmail's action checkboxes in the order the dialog lists them.
 const GMAIL_ACTIONS = ['archive', 'markRead', 'star', 'label', 'forward', 'trash',
@@ -168,7 +179,8 @@ function gmailLink(id) {
 // trigger-action bug classes, rule previews before activation.
 const HELP = {
   mirror: `Your filter, written the way Gmail reads it. The panel copies what you type into Gmail's filter form — you never type here.`,
-  count: `How many emails in this mailbox your filter would catch right now. It changes as you type. 0 means something in the filter is wrong.`,
+  count: `How many conversations in this mailbox your filter would catch right now — the number Gmail's own list shows for the same search. The messages inside them are in small print. It changes as you type. 0 means something in the filter is wrong.`,
+  addresses: `Sender addresses in this mailbox that contain what you are typing in From, with how many conversations each sends. Gmail matches whole words only, so part of an address catches nothing until it is complete.`,
   rate: `What share of the whole mailbox that is, and roughly how many emails a week the filter would act on.`,
   wording: `Common mistakes in how a filter is written. Gmail needs OR in capital letters, ignores the word "and", takes a comma for nothing, and needs quotes around a phrase of several words.`,
   hints: `When a box catches nothing, these are the closest names or words that do exist in the mailbox. Check your spelling against them.`,
@@ -238,7 +250,7 @@ function readMatch() {
       if (size) match[key] = size
     } else if (kind === 'date') {
       // Gmail's listbox always shows a range; with no date it is not a criterion (there too)
-      if (input.value) match[key] = { days: Number($('f-dateWithin').value), date: input.value }
+      if (input.value) match[key] = { ...SPANS[$('f-dateWithin').value][0], date: input.value }
     } else if (kind === 'select') {
       if (input.value && input.value !== 'all') match[key] = input.value
     } else if (input.value.trim()) {
@@ -275,7 +287,7 @@ function showSize(size) {
 function showDate(within) {
   $('f-date').value = within?.date || ''
   // no range mirrored is Gmail's default "1 day" — a stale panel value would feed a false hint
-  $('f-dateWithin').value = String(DAYS[within?.days] ? within.days : 1)
+  $('f-dateWithin').value = spanKey(within) || '1'
 }
 
 /** 'inbox', 'label:Faktury' … into the Search listbox; a label /stats has not listed yet gets
@@ -732,16 +744,37 @@ function errorBlock(error) {
 
 /** The count. At 0 with something typed it shouts: a filter that catches nothing is wrong
  *  somewhere, and the funnel says in which box the count drops to 0. */
+/** "162 conversations · 325 messages" — Gmail's list and pager count conversations, so that
+ *  is the number read first; a filter acts on single messages, so those follow. */
+const both = (c, m) => nf.format(c) + (c === 1 ? ' conversation' : ' conversations') + ' · ' + nf.format(m) + (m === 1 ? ' message' : ' messages')
+
 function countBlock(r) {
   const zero = (r.funnel || []).length > 0 && r.count === 0
-  const head = el('div', 'summary' + (zero ? ' zero' : ''))
-  head.setAttribute('aria-live', zero ? 'assertive' : 'polite')
-  head.append(el('span', 'count', nf.format(r.count)), el('span', 'count-label', 'messages would be caught'))
-  if (!zero) return head
-  const at = r.funnel.find((f) => f.count === 0)
-  const box = el('div', 'zero-box')
-  box.append(head, el('p', 'zero-why', 'Nothing would be caught — something in this filter is wrong.'
-    + (at ? ' The count drops to 0 at “' + labelOf(at.field) + '”.' : '')))
+  // A date range that reaches past today can still get mail — not a mistake, so instead
+  // of shouting say what the date hides: the count without it (the server's near miss).
+  const within = r.match?.dateWithin
+  const future = zero && within && spanEnd(within) > Date.now()
+  const head = el('div', 'summary' + (zero && !future ? ' zero' : ''))
+  head.setAttribute('aria-live', zero && !future ? 'assertive' : 'polite')
+  head.append(el('span', 'count', nf.format(r.conversations ?? r.count)), el('span', 'count-label', 'conversations would be caught'))
+  const box = el('div', future ? 'block warn-box' : zero ? 'zero-box' : null)
+  box.append(head)
+  if (!zero) box.append(el('p', 'sub', nf.format(r.count) + (r.count === 1 ? ' message' : ' messages') + ' in them'))
+  if (future) {
+    const near = r.nearMiss?.find((n) => n.field === 'dateWithin')
+    box.append(el('p', 'hint-item warn date-future', 'Nothing so far — the date range reaches into the future, so emails can still arrive in it.'
+      + (near ? ' Without the date: ' + both(near.conversations ?? near.count, near.count) + ' would be caught.' : '')))
+  } else if (zero) {
+    const at = r.funnel.find((f) => f.count === 0)
+    box.append(el('p', 'zero-why', 'Nothing would be caught — something in this filter is wrong.'
+      + (at ? ' The count drops to 0 at “' + labelOf(at.field) + '”.' : '')))
+  }
+  // Date within and Search narrow the search only: Gmail drops both when Create filter
+  // is clicked, so the filter's own number stands under the search's
+  if (r.filterCount != null && r.filterCount !== r.count) {
+    box.append(el('p', 'hint-item warn as-filter', 'As a filter: ' + both(r.filterConversations ?? r.filterCount, r.filterCount)
+      + ' — Gmail drops Date within and Search when you click Create filter.'))
+  }
   return box
 }
 
@@ -757,7 +790,9 @@ function wordingHints(q) {
   if (lowerOr) out.push(['warn', 'Gmail ignores “or” in small letters, so every word in ' + name(lowerOr) + ' is required. For either/or write OR in capitals: hello OR hi'])
   const and = where(/(^|[\s({])and(?=$|[\s)}])/i)
   if (and) out.push(['warn', 'Gmail has no AND — it ignores the word in ' + name(and) + '. A space between two words already means both: hello hi'])
-  const comma = where(/,/)
+  // Gmail's own address autocomplete leaves "name@host.example, " behind: a comma with
+  // nothing after it separates nothing, so only a comma between two terms is a mistake
+  const comma = where(/,\s*\S/)
   if (comma) out.push(['warn', 'A comma in ' + name(comma) + ' means nothing to Gmail — every word is required. For either/or write OR: nordlys OR kiosk24'])
   // OR joins only the two words next to it: a side with several bare words is a phrase
   // that wanted quotes. Quoted runs, brackets and scoped terms end a side.
@@ -1267,8 +1302,7 @@ function gmailCriteria(match) {
     bits.push((match.size.op === 'smaller' ? 'smaller:' : 'larger:') + short)
   }
   if (match.dateWithin?.date) {
-    const d = match.dateWithin.days
-    bits.push('within ' + (DAYS[d] || d + ' days') + ' of ' + match.dateWithin.date)
+    bits.push('within ' + spanLabel(match.dateWithin) + ' of ' + match.dateWithin.date)
   }
   if (match.searchIn) {
     const v = match.searchIn
@@ -1485,7 +1519,28 @@ function sendersBlock(r) {
     // a From: rule is written against — so show it, not just a title tooltip.
     li.append(el('span', 'sender-who', s.name || s.email))
     if (s.name && s.email) li.append(el('span', 'sender-mail', s.email))
-    li.append(el('span', 'sender-n', nf.format(s.count)))
+    li.append(el('span', 'sender-n', nf.format(s.conversations ?? s.count)))
+    list.append(li)
+  }
+  box.append(list)
+  return box
+}
+
+/** Sender addresses in the mailbox that contain what is being typed in From. Gmail's own
+ *  autocomplete knows the account's contacts; this knows every sender in the dump. The
+ *  ones the box already catches are in Top senders, so only the others are listed. */
+function addressesBlock(r) {
+  const caught = new Set((r.bySender || []).map((s) => s.email))
+  const hints = (r.addressHints?.addresses || []).filter((a) => !caught.has(a.email))
+  if (!hints.length) return null
+  const box = el('div', 'block')
+  box.append(blockTitle('Addresses containing “' + r.addressHints.typed + '”', 'addresses'))
+  const list = el('ul', 'senders')
+  for (const a of hints) {
+    const li = el('li', 'sender')
+    li.append(el('span', 'sender-who', a.name || a.email))
+    if (a.name) li.append(el('span', 'sender-mail', a.email))
+    li.append(el('span', 'sender-n', nf.format(a.conversations)))
     list.append(li)
   }
   box.append(list)
@@ -1567,7 +1622,7 @@ function paint() {
   // for a typo, and the top senders. The other blocks stay defined but are not shown.
   const typed = (r.funnel || []).length > 0
   const blocks = [createdBlock(), countBlock(r)]
-  if (typed) blocks.push(wordingBlock(r), typoBlock(r), sendersBlock(r))
+  if (typed) blocks.push(wordingBlock(r), addressesBlock(r), typoBlock(r), sendersBlock(r))
   out.append(...blocks.filter(Boolean))
 }
 

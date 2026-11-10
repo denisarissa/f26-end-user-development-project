@@ -157,16 +157,30 @@ class Dump:
         self.newest = max((m.received_at for m in self.live), default=0)
         # For "did you mean": how many live messages hold each word, and the words by their
         # first four letters — a zero-hit term looks up one bucket, not the vocabulary.
-        self.vocab = collections.Counter(w for m in self.live for w in m.index(None)[1])
+        # every word, counted in conversations like every other number the panel shows
+        thread_words = collections.defaultdict(set)
+        for m in self.live:
+            thread_words[m.thread_id].update(m.index(None)[1])
+        self.vocab = collections.Counter(w for ws in thread_words.values() for w in ws)
         self.by_prefix = collections.defaultdict(list)
         for w in self.vocab:
             if len(w) >= 4:
                 self.by_prefix[w[:4]].append(w)
-        # …and the values a From / To box could hold: address, domain, folded display name
-        self.senders, self.recipients = collections.Counter(), collections.Counter()
+        # …and the values a From / To box could hold: address, domain, folded display name —
+        # counted in conversations, like Gmail's list and every other number the panel shows
+        by_sender, by_recipient = collections.defaultdict(set), collections.defaultdict(set)
+        by_address, self.address_names = collections.defaultdict(set), {}
         for m in self.live:
-            self.senders.update({m.from_email, _domain(m.from_email), matcher.fold(m.from_name)} - {""})
-            self.recipients.update({x for r in m.to for x in (r.lower(), _domain(r))} - {""})
+            for k in {m.from_email, _domain(m.from_email), matcher.fold(m.from_name)} - {""}:
+                by_sender[k].add(m.thread_id)
+            for k in {x for r in m.to for x in (r.lower(), _domain(r))} - {""}:
+                by_recipient[k].add(m.thread_id)
+            if m.from_email:
+                by_address[m.from_email].add(m.thread_id)
+                if m.from_name:
+                    self.address_names.setdefault(m.from_email, m.from_name)
+        threads = lambda d: collections.Counter({k: len(v) for k, v in d.items()})
+        self.senders, self.recipients, self.addresses = threads(by_sender), threads(by_recipient), threads(by_address)
         self._nearest = {}
         self.rules = rules.parse_filters(filters) if filters else []
         for rule in self.rules:
@@ -269,13 +283,24 @@ class Dump:
         window = [m for m in acting if m.received_at > self.newest - RATE_WEEKS * 7 * matcher.DAY_MS]
         in_thread = collections.Counter(m.thread_id for m in acting)
         addresses = {m.from_email for m in hits}
+        # Conversations, which is what Gmail's list and pager count: of the hits, per
+        # sender, and of "everything but this one field" — what dropping a field gives.
+        sender_threads = collections.defaultdict(set)
+        for m in hits:
+            sender_threads[m.from_email].add(m.thread_id)
+        without = {f: len({m.thread_id for i, m in enumerate(base)
+                           if all(ok[g][i] for g in fields if g != f)}) for f in fields}
         result = {"count": len(hits),
+                  "conversations": len({m.thread_id for m in hits}),
                   "total": len(self.live),
                   "funnel": funnel,
                   "flags": counts,
                   "byCategory": cats,
-                  "bySender": [{"email": e, "name": names.get(e, ""), "count": c}
+                  "bySender": [{"email": e, "name": names.get(e, ""), "count": c,
+                                "conversations": len(sender_threads[e])}
                                for e, c in senders.most_common(10)],
+                  # what Gmail's own autocomplete would offer if it knew every sender
+                  "addressHints": self._address_hints(match["from"]) if "from" in fields else None,
                   "sample": [self._row(m) for m in newest],
                   "collisions": collisions,
                   # what the ticked actions would change in the matched set, per action
@@ -283,7 +308,11 @@ class Dump:
                   "rulesLoaded": len(self.rules),
                   # Gmail keeps neither Date within nor Search in a filter
                   "filterCount": None if acting is hits else len(acting),
-                  "nearMiss": [{"field": f, "count": near_count[f]} for f in fields],
+                  "filterConversations": None if acting is hits else len(in_thread),
+                  # count: messages failing this field alone; conversations: of everything
+                  # that matches without it (hits included) — the number "if you dropped it"
+                  "nearMiss": [{"field": f, "count": near_count[f], "conversations": without[f]}
+                               for f in fields],
                   "nearMissSample": [{**self._row(m), "failed": f} for m, f in
                                      sorted(near, key=lambda p: matcher._by_arrival(p[0]))[-10:][::-1]],
                   "rate": {"perWeek": round(len(window) / RATE_WEEKS, 1) if acting else None,
@@ -316,6 +345,19 @@ class Dump:
             return None
         subject_only = matcher._with_scope(node, "subject")
         return sum(not matcher.eval_query(subject_only, m) for m in hits)
+
+    def _address_hints(self, text):
+        """Sender addresses containing the last thing typed in From, most frequent first —
+        what Gmail's autocomplete does over the account's contacts, here over every sender."""
+        words = [w for w in re.split(r"[\s,;()\"]+", (text or "").lower()) if w]
+        typed = words[-1].split(":", 1)[-1] if words else ""          # from:git → git
+        if len(typed) < 2:
+            return None
+        found = [(e, n) for e, n in self.addresses.most_common()
+                 if typed in e or typed in matcher.fold(self.address_names.get(e, ""))]
+        return {"typed": typed,
+                "addresses": [{"email": e, "name": self.address_names.get(e, ""), "conversations": n}
+                              for e, n in found[:8]]}
 
     def _suggest(self, field, text):
         """Up to five nearest values that do occur, for a box nothing in the dump satisfies."""
@@ -454,8 +496,8 @@ def _clean_match(raw):
             if size is not None:
                 out[key] = size
         elif key == "dateWithin":
-            if isinstance(value, dict):          # matcher checks days and date themselves
-                out[key] = {"days": value.get("days"), "date": value.get("date")}
+            if isinstance(value, dict):          # matcher checks the span and the date themselves
+                out[key] = {k: value.get(k) for k in ("days", "months", "date")}
         else:
             out[key] = bool(value) if key == "hasAttachment" else str(value)
     return out

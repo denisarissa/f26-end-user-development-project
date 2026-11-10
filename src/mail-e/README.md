@@ -78,12 +78,22 @@ mail-E's. The app's extra criteria — category, label, thread state, exception 
 in the server's API and in `matcher.py` (the app needs them), but the panel does not show
 them.
 
-**The count**: matches, their share of the mailbox, the rate (*~9/week lately*: matches
-over the last 13 weeks of the dump — a filter acts on new mail only, so this is the number
-that matters). **Search versus filter**: Date
-within and Search are search options, not filter criteria — Gmail drops both when you click
-*Create filter* — so whenever one is set the panel also says what the filter alone would
-catch (*as a filter: 480*).
+**The count**: **conversations** first — the number Gmail's own list and pager show for
+the same search — and the messages inside them in small print (*162 conversations would be
+caught · 325 messages in them*); a filter acts on messages, Gmail displays conversations,
+and every other number in the panel (senders, hints, near misses) is conversations too, so
+nothing has to be reconciled. Then their share of the mailbox and the rate (*~9/week
+lately*: matches over the last 13 weeks of the dump — a filter acts on new mail only, so
+this is the number that matters). **Search versus filter**: Date within and Search are
+search options, not filter criteria — Gmail drops both when you click *Create filter* — so
+whenever one is set the count also says what the filter alone would catch (*As a filter:
+162 conversations · 325 messages — Gmail drops Date within and Search when you click Create
+filter*). Date within counts days and weeks in days but months and years on the calendar,
+like Gmail (*1 month of 2026/09/15* is `after:2026/8/15 before:2026/10/16`). A date range
+that reaches past today can still get mail, so a count of 0 is not called a mistake there:
+the panel says what the search gets without the date (*Nothing so far — the date range
+reaches into the future … Without the date: 162 conversations · 325 messages would be
+caught*).
 
 **What will happen** (only on the second, actions screen of Gmail's dialog): one row per
 ticked action with a bar — how many of the caught messages would change state and how many
@@ -103,6 +113,10 @@ messages*, *would mark N unread messages read*.
 
 - *Nothing matches — "X" is where it drops to 0*, with the nearest senders or words that do
   occur;
+- *Addresses containing “git”* — every sender address in the mailbox that contains what is
+  being typed in From, with its count, before the word is complete (Gmail matches whole
+  words, and its own autocomplete knows only the account's contacts); the addresses the box
+  already catches are left to Top senders;
 - the filter catches a quarter of the mailbox or more (a criterion is probably missing);
 - *"X" narrows nothing here*;
 - *+41 more messages if you dropped "Has attachment"* (from two criteria up, top three);
@@ -115,9 +129,12 @@ messages*, *would mark N unread messages read*.
 - other word forms the query misses — nothing is stemmed;
 - and the semantics people trip over, read off the text alone (the experiment build shows
   these as their own block, *Check the wording*): several words in *Doesn't
-  have* exclude only mail containing all of them; a comma in From/To/Subject is nothing to
-  Gmail — every word is required, OR is the alternative; a lower-case `or` (and `and`, `the`…) is ignored, like in Gmail; Chats/Spam/Trash always count 0 (they are not in the
-  dump), *anywhere* counts as All Mail.
+  have* exclude only mail containing all of them; a comma between two terms in
+  From/To/Subject is nothing to Gmail — every word is required, OR is the alternative
+  (the comma Gmail's own address autocomplete leaves at the end, `name@host.example, `,
+  separates nothing and is not flagged); a lower-case `or` (and `and`, `the`…) is ignored,
+  like in Gmail; Chats/Spam/Trash always count 0 (they are not in the dump), *anywhere*
+  counts as All Mail.
 
 **Check with examples** — the verification half, and the reason the panel exists (course
 note §2, *Verdict*). Every listed message carries *must* / *must not*; mark some, and the verdict line
@@ -394,7 +411,13 @@ labels or inserting messages. Always use a new, dedicated Gmail account.
 
 ### One-time Google setup
 
-1. Create a new Gmail account in a separate Chrome profile and open its empty inbox.
+1. Create a new Gmail account in a separate Chrome profile and open its empty inbox. In
+   that profile set Chrome's start page (*Settings → On startup → Open a specific page*)
+   to `https://mail.google.com/mail/u/0/#all`: Gmail itself always opens the Inbox, whose
+   pager counts only conversations with a message still in it (9 582 of the 11 166 here —
+   the rest is archived, as in the real mailbox the shape comes from), while *All Mail*
+   shows the whole mailbox, the number the panel starts from. A browser setting, so both
+   conditions start in the same view.
 2. In [Google Cloud Console](https://console.cloud.google.com/), create a project such as
    **mail-E experiment** and enable **Gmail API** under APIs & Services → Library.
 3. Configure Google Auth Platform: Branding → app name and support/contact email;

@@ -291,6 +291,15 @@
     check('"Odebrane" reaches the mirror state as searchIn inbox and is sent',
       d.getElementById('f-searchIn').value === 'inbox' && sent && sent.match.searchIn === 'inbox',
       [d.getElementById('f-searchIn').value, sent && sent.match.searchIn]);
+    // A range that reaches past today (tomorrow ± 2 weeks) can still get mail: not a
+    // mistake, so the summary says what dropping the date gives instead of shouting
+    type('f-date', new Date(Date.now() + 864e5).toISOString().slice(0, 10));
+    await beat();
+    const future = text('.date-future') || '';
+    check('a range reaching into the future is not called a mistake and says what dropping it gives',
+      /into the future/.test(future) && /Without the date: \d/.test(future) && !d.querySelector('.zero-box'), [future, text('.zero-why')]);
+    type('f-date', '2026-09-20');
+    await beat();
     const line = text('#mirror .mirror-criteria') || '';
     check('the banner shows the whole filter in Gmail\'s notation', /Gmail's filter dialog:/.test(text('#mirror') || '')
       && ['from:allegro', 'faktura', 'larger:5M', 'within 2 weeks of 2026-09-20', 'in:inbox', 'has:attachment'].every((s) => line.includes(s)), line);

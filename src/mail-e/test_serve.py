@@ -183,7 +183,8 @@ def test_from_criterion(port):
     d = match(port, {"from": "anna"})
     assert d["count"] == 2, d
     assert d["funnel"] == [{"field": "from", "count": 2}], d
-    assert d["bySender"] == [{"email": "anna@wp.pl", "name": "Anna Kowalska", "count": 2}], d
+    assert d["bySender"] == [{"email": "anna@wp.pl", "name": "Anna Kowalska", "count": 2, "conversations": 2}], d
+    assert d["conversations"] == 2, d                      # #2 in thread 100, #3 in 300
     newest = d["sample"][0]
     assert newest["subject"] == "Pytanie", d["sample"]  # newest first
     assert set(newest) == {"id", "threadId", "from", "subject", "receivedAt", "category",
@@ -469,8 +470,9 @@ def test_from_anna_splits_the_thread_it_shares_with_my_reply(port):
     assert d["rate"] == {"perWeek": 0.2, "weeks": 13,
                          "firstAt": T0 + 1_000, "lastAt": T0 + 3_000}, d["rate"]
     assert d["senderCount"] == {"addresses": 1, "domains": 1}, d["senderCount"]
-    # one criterion: its near misses are everything else that is live
-    assert d["nearMiss"] == [{"field": "from", "count": 4}], d["nearMiss"]
+    # one criterion: its near misses are everything else that is live — in conversations,
+    # everything live without it: threads 100, 300, 400, 500, 600
+    assert d["nearMiss"] == [{"field": "from", "count": 4, "conversations": 5}], d["nearMiss"]
     assert [m["id"] for m in d["nearMissSample"]] == ["6", "5", "4", "1"], d["nearMissSample"]
     assert match(port, {"from": "sklep"})["senderCount"] == {"addresses": 2, "domains": 2}
     assert match(port, {"from": "nobody"})["rate"] == {"perWeek": None, "weeks": 13,
@@ -481,8 +483,10 @@ def test_near_misses_fail_exactly_one_criterion(port):
     """from:anna → #2, #3; czwartek → #2, #1. Hit: #2. #1 fails only From, #3 only the words."""
     d = match(port, {"from": "anna", "hasWords": "czwartek"})
     assert d["count"] == 1 and [f["count"] for f in d["funnel"]] == [2, 1], d["funnel"]
-    assert d["nearMiss"] == [{"field": "from", "count": 1},
-                             {"field": "hasWords", "count": 1}], d["nearMiss"]
+    # conversations: without From, czwartek is #2 and #1, both in thread 100; without the
+    # words, from:anna is #2 and #3 in two threads
+    assert d["nearMiss"] == [{"field": "from", "count": 1, "conversations": 1},
+                             {"field": "hasWords", "count": 1, "conversations": 2}], d["nearMiss"]
     assert [(m["id"], m["failed"]) for m in d["nearMissSample"]] == [
         ("3", "hasWords"), ("1", "from")], d["nearMissSample"]           # newest first
     assert set(d["nearMissSample"][0]) == set(d["sample"][0]) | {"failed"}
@@ -509,6 +513,11 @@ def test_search_only_options_are_counted_as_a_filter_too(port):
     assert d["rate"]["perWeek"] == 0.5 and d["rate"]["lastAt"] == T0 + 6_000, d["rate"]
     assert d["threads"] == {"touched": 5, "split": 0}, d["threads"]
     assert match(port, {"dateWithin": {"days": 3, "date": later}})["count"] == LIVE
+    # a calendar month reaches the matcher too: a month either side of a day two months on
+    # holds nothing, a month either side of T0's day holds everything
+    far = (dt.datetime.fromtimestamp(T0 / 1000, dt.UTC) + dt.timedelta(days=62)).strftime("%Y-%m-%d")
+    assert match(port, {"dateWithin": {"months": 1, "date": far}})["count"] == 0
+    assert match(port, {"dateWithin": {"months": 1, "date": day}})["count"] == LIVE
     for bad in ({"days": 1}, {"days": 1, "date": ""}, {"days": 1, "date": "2026-02-30"},
                 {"days": "1", "date": day}, "1 day", {"days": 1e400, "date": day},
                 {"days": 1, "date": [day]}, {"days": 1, "date": {}}):   # unhashable: no 500

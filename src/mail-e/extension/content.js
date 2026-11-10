@@ -135,17 +135,26 @@
     return { op: /mniejszy|less|smaller/i.test(text(opBox)) ? 'smaller' : 'larger', bytes: n * unit };
   }
 
-  /** "2 tygodnie" / "1 month" → 14 / 30. Week before day: "tydzień" ends in "dzień". */
-  function daysOf(label) {
+  /** "2 tygodnie" / "1 month" → {days: 14} / {months: 1}. Gmail counts days and weeks in
+   *  days but months and years on the calendar ("1 month of 2026/09/15" is after:2026/8/15
+   *  before:2026/10/16), so the two are kept apart. Week before day: "tydzień" ends in "dzień". */
+  function spanOf(label) {
     const n = parseInt(label, 10);
-    const unit = /tydz|tygod|week/i.test(label) ? 7 : /dzie|dni|day/i.test(label) ? 1
-      : /miesi|month/i.test(label) ? 30 : /rok|year/i.test(label) ? 365 : 0;
-    return n > 0 && unit ? n * unit : null;
+    if (!(n > 0)) return null;
+    if (/tydz|tygod|week/i.test(label)) return { days: n * 7 };
+    if (/dzie|dni|day/i.test(label)) return { days: n };
+    if (/miesi|month/i.test(label)) return { months: n };
+    if (/rok|lat|year/i.test(label)) return { months: n * 12 };
+    return null;
   }
+
+  // English then Polish month names by their first three letters; index % 12 is the month.
+  const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec',
+    'sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'];
 
   /** The date box as YYYY-MM-DD, or null unless it is a real calendar date. */
   function isoDate(raw) {
-    let m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(raw);
+    let m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(raw);   // Gmail's own box: 2025/11/06
     let y, mo, d;
     if (m) [, y, mo, d] = m;
     else if ((m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(raw))) [, d, mo, y] = m;
@@ -154,6 +163,11 @@
       // otherwise; read Gmail's own date format setting if a user's mismatches.
       const dayFirst = /^(pl|en-gb)/i.test(document.documentElement.lang || '');
       [, d, mo, y] = dayFirst ? m : [m[0], m[2], m[1], m[3]];
+    } else if ((m = /^(?:(\d{1,2})\.?\s+)?(\p{L}+)\.?,?\s+(?:(\d{1,2}),?\s+)?(\d{4})$/u.exec(raw))) {
+      // Gmail's calendar writes the month out: "October 31, 2026", "31 października 2026"
+      const month = MONTHS.indexOf(m[2].slice(0, 3).toLowerCase());
+      if (month < 0 || !(m[1] || m[3])) return null;
+      [d, mo, y] = [m[1] || m[3], month % 12 + 1, m[4]];
     } else return null;
     const t = new Date(Date.UTC(+y, +mo - 1, +d));
     if (t.getUTCFullYear() !== +y || t.getUTCMonth() !== +mo - 1 || t.getUTCDate() !== +d) return null; // 31.02
@@ -165,9 +179,9 @@
     const named = (el, rx) => rx.test(el.getAttribute('aria-label') || '');
     const box = [...root.querySelectorAll('[role="listbox"], select')].find((el) => named(el, /zakres dat|date within/i));
     const input = [...root.querySelectorAll('input')].filter(visible).find((el) => named(el, /^data$|^date$/i));
-    const days = box && daysOf(text(box));
+    const span = box && spanOf(text(box));
     const date = input && isoDate((input.value || '').trim());
-    return days && date ? { days, date } : null;
+    return span && date ? { ...span, date } : null;
   }
 
   /** The "search in" row's code, or null for All Mail (not a criterion). */
