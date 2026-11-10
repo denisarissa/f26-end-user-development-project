@@ -208,11 +208,39 @@ function help(key) {
   return b
 }
 
-/** A block title with its "?". */
+/** A block title. The "?" it used to carry (help(key)) is gone from the experiment build:
+ *  nobody opened them, and the hints now show the mistake itself instead of explaining it. */
 function blockTitle(text, key, tag = 'p') {
-  const p = el(tag, 'block-title', text)
-  if (key) p.append(help(key))
-  return p
+  return el(tag, 'block-title', text)
+}
+
+// A copied address is confirmed by a toast — one for the whole panel, like the tooltip.
+const toast = el('div', 'toast')
+toast.hidden = true
+toast.setAttribute('role', 'status')
+document.body.append(toast)
+let toastTimer = 0
+function showToast(text) {
+  toast.textContent = text
+  toast.hidden = false
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => { toast.hidden = true }, 1800)
+}
+
+/** One sender line — name, address, count — with a button that copies the address, since
+ *  the address is what a From: rule is written against and Gmail hides it behind the name. */
+function senderRow(name, email, n) {
+  const li = el('li', 'sender')
+  li.append(el('span', 'sender-who', name || email))
+  if (name && email) li.append(el('span', 'sender-mail', email))
+  const copy = el('button', 'copy', 'copy')
+  copy.type = 'button'
+  copy.title = 'Copy ' + email
+  copy.addEventListener('click', () => navigator.clipboard.writeText(email).then(
+    () => showToast('Copied ' + email),
+    () => showToast('Could not copy — select the address instead')))
+  li.append(copy, el('span', 'sender-n', nf.format(n)))
+  return li
 }
 
 // One tooltip for every "?", positioned below the icon (above when there is no room),
@@ -344,7 +372,7 @@ function renderSteps() {
     li.append(el('span', 'stage-no', String(i + 1)), el('span', 'stage-label', label))
     strip.append(li)
   })
-  box.replaceChildren(strip, help('steps'))
+  box.replaceChildren(strip)
 }
 
 function renderBanner() { smooth(paintBanner) }
@@ -360,7 +388,7 @@ function paintBanner() {
     if (state.gmail === 'no-tab') text.textContent = 'No Gmail tab open — open mail.google.com in this window.'
     else if (state.gmail === 'no-script') text.textContent = "A Gmail tab is open but mail-E is not running in it — reload the Gmail tab (an extension reload takes the content script out of it)."
     else text.append('No filter yet — click the ', tuneIcon(), ' icon at the right end of Gmail\'s search box (or Create filter) and start typing.')
-    box.append(text, help('mirror'))
+    box.append(text)
     return
   }
   box.append(el('span', null, !m ? "Gmail's dialog is closed — last filter:"
@@ -368,7 +396,7 @@ function paintBanner() {
     : "Gmail's filter dialog:"))
   const line = el('span', 'mirror-criteria', criteria)
   line.title = criteria
-  box.append(line, help('mirror'))
+  box.append(line)
 }
 
 let closing = null // the "dialog closed" snapshot, held back
@@ -766,8 +794,7 @@ function countBlock(r) {
       + (near ? ' Without the date: ' + both(near.conversations ?? near.count, near.count) + ' would be caught.' : '')))
   } else if (zero) {
     const at = r.funnel.find((f) => f.count === 0)
-    box.append(el('p', 'zero-why', 'Nothing would be caught — something in this filter is wrong.'
-      + (at ? ' The count drops to 0 at “' + labelOf(at.field) + '”.' : '')))
+    box.append(el('p', 'zero-why', 'Nothing would be caught' + (at ? ' — the count drops to 0 at “' + labelOf(at.field) + '”.' : '.')))
   }
   // Date within and Search narrow the search only: Gmail drops both when Create filter
   // is clicked, so the filter's own number stands under the search's
@@ -784,37 +811,67 @@ function countBlock(r) {
 function wordingHints(q) {
   const out = []
   const boxes = ['from', 'to', 'subject', 'hasWords', 'doesntHave'].filter((k) => (q[k] || '').trim())
-  const name = (k) => '“' + labelOf(k) + '”'
-  const where = (rx) => boxes.find((k) => rx.test(q[k]))
-  const lowerOr = where(/(^|[\s({])(or|Or|oR)(?=$|[\s)}])/)
-  if (lowerOr) out.push(['warn', 'Gmail ignores “or” in small letters, so every word in ' + name(lowerOr) + ' is required. For either/or write OR in capitals: hello OR hi'])
-  const and = where(/(^|[\s({])and(?=$|[\s)}])/i)
-  if (and) out.push(['warn', 'Gmail has no AND — it ignores the word in ' + name(and) + '. A space between two words already means both: hello hi'])
+  // {field, value, ranges, text}: the box, its text, the [start, end) spans to mark, one line
+  const where = (rx, text) => {
+    const k = boxes.find((k) => rx.test(q[k]))
+    if (!k) return
+    const all = new RegExp(rx.source, rx.flags + 'g')
+    const ranges = [...q[k].matchAll(all)].map((m) => [m.index + (m[1] || '').length, m.index + m[0].length])
+    out.push({ field: k, value: q[k], ranges, text })
+  }
+  where(/(^|[\s({])(?:or|Or|oR)(?=$|[\s)}])/, 'Write OR in capitals — a small “or” is ignored, so every word becomes required.')
+  where(/(^|[\s({])and(?=$|[\s)}])/i, 'Drop the “and” — Gmail ignores it; a space already means both words.')
   // Gmail's own address autocomplete leaves "name@host.example, " behind: a comma with
   // nothing after it separates nothing, so only a comma between two terms is a mistake
-  const comma = where(/,\s*\S/)
-  if (comma) out.push(['warn', 'A comma in ' + name(comma) + ' means nothing to Gmail — every word is required. For either/or write OR: nordlys OR kiosk24'])
+  where(/,(?=\s*\S)/, 'A comma means nothing to Gmail — every word is required. For either/or write OR.')
   // OR joins only the two words next to it: a side with several bare words is a phrase
   // that wanted quotes. Quoted runs, brackets and scoped terms end a side.
   for (const k of boxes) {
-    const toks = q[k].match(/"[^"]*"?|[(){}]|[^\s(){}"]+/g) || []
-    const bare = (t) => t !== 'OR' && !/^["(){}]/.test(t) && !t.includes(':')
-    const run = (i, step) => { let n = 0; for (let j = i + step; j >= 0 && j < toks.length && bare(toks[j]); j += step) n++; return n }
-    if (toks.some((t, i) => t === 'OR' && (run(i, -1) > 1 || run(i, 1) > 1))) {
-      out.push(['warn', 'OR joins only the two words next to it: in ' + name(k) + ' a phrase of several words is split up. Put each phrase in quotes: "incoming transfer" OR "payment confirmation"'])
+    const toks = [...q[k].matchAll(/"[^"]*"?|[(){}]|[^\s(){}"]+/g)].map((m) => ({ t: m[0], s: m.index, e: m.index + m[0].length }))
+    const bare = (x) => !!x && x.t !== 'OR' && !/^["(){}]/.test(x.t) && !x.t.includes(':')
+    const ranges = []
+    toks.forEach((x, i) => {
+      if (x.t !== 'OR') return
+      for (const step of [-1, 1]) {
+        let j = i + step
+        while (bare(toks[j])) j += step
+        const run = toks.slice(Math.min(i, j) + 1, Math.max(i, j))   // the bare words on that side
+        if (run.length > 1) ranges.push([run[0].s, run[run.length - 1].e])
+      }
+    })
+    if (ranges.length) {
+      out.push({ field: k, value: q[k], ranges, text: 'OR joins only the two words next to it — put each phrase in quotes: "incoming transfer" OR "payment confirmation"' })
       break
     }
   }
   return out
 }
 
+/** The box's text with the marked spans wrapped in <mark>; overlapping spans merge. */
+function highlight(value, ranges) {
+  const code = el('code', 'field-text')
+  let at = 0
+  for (const [s, e] of [...ranges].sort((a, b) => a[0] - b[0])) {
+    if (e <= at) continue
+    const from = Math.max(s, at)
+    if (from > at) code.append(value.slice(at, from))
+    code.append(el('mark', null, value.slice(from, e)))
+    at = e
+  }
+  code.append(value.slice(at))
+  return code
+}
+
 function wordingBlock(r) {
   const items = wordingHints(r.match || {})
   if (!items.length) return null
   const box = el('div', 'block warn-box')
-  const list = el('ul', 'hints')
-  for (const [, text] of items) list.append(el('li', 'hint-item warn', text))
-  box.append(blockTitle('Check the wording', 'wording'), list)
+  box.append(blockTitle('Check the wording'))
+  for (const h of items) {
+    const row = el('div', 'wording')
+    row.append(el('span', 'wording-field', labelOf(h.field)), highlight(h.value, h.ranges), el('p', 'hint-item warn', h.text))
+    box.append(row)
+  }
   return box
 }
 
@@ -936,7 +993,7 @@ function hints(r) {
   if (!/\bOR\b|[{"]/.test(dh) && dh.split(/\s+/).filter(Boolean).length >= 2) {
     out.push(['warn', '“Doesn\'t have” with several words excludes only messages that contain all of them'])
   }
-  out.push(...wordingHints(q))
+  out.push(...wordingHints(q).map((h) => ['warn', labelOf(h.field) + ': ' + h.text]))
   if (['chats', 'spam', 'trash'].includes(q.searchIn)) {
     out.push(['warn', 'Chats, Spam and Trash are not in the mailbox copy — always 0'])
   }
@@ -1513,15 +1570,9 @@ function sendersBlock(r) {
   const box = el('div', 'block')
   box.append(blockTitle('Top senders', 'senders'))
   const list = el('ul', 'senders')
-  for (const s of r.bySender) {
-    const li = el('li', 'sender')
-    // "GitHub 609" and "GitHub 100" are two different addresses, and the address is what
-    // a From: rule is written against — so show it, not just a title tooltip.
-    li.append(el('span', 'sender-who', s.name || s.email))
-    if (s.name && s.email) li.append(el('span', 'sender-mail', s.email))
-    li.append(el('span', 'sender-n', nf.format(s.conversations ?? s.count)))
-    list.append(li)
-  }
+  // "GitHub 609" and "GitHub 100" are two different addresses, and the address is what
+  // a From: rule is written against — so show it, with a copy button, not a tooltip.
+  for (const s of r.bySender) list.append(senderRow(s.name, s.email, s.conversations ?? s.count))
   box.append(list)
   return box
 }
@@ -1536,13 +1587,7 @@ function addressesBlock(r) {
   const box = el('div', 'block')
   box.append(blockTitle('Addresses containing “' + r.addressHints.typed + '”', 'addresses'))
   const list = el('ul', 'senders')
-  for (const a of hints) {
-    const li = el('li', 'sender')
-    li.append(el('span', 'sender-who', a.name || a.email))
-    if (a.name) li.append(el('span', 'sender-mail', a.email))
-    li.append(el('span', 'sender-n', nf.format(a.conversations)))
-    list.append(li)
-  }
+  for (const a of hints) list.append(senderRow(a.name, a.email, a.conversations))
   box.append(list)
   return box
 }

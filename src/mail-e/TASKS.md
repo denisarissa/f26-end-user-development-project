@@ -1,6 +1,6 @@
 # Experiment tasks — set A
 
-Seven filter-writing tasks over the synthetic mailbox `demo.db` (`./synth.py`, seed 7,
+Six filter-writing tasks over the synthetic mailbox `demo.db` (`./synth.py`, seed 7,
 13 000 messages in 11 166 conversations, English, every address ends in `.example`), which
 is also what the test Gmail account holds. Between participants `gmail_reset.py` puts the
 account back. The second set, one for one with this one, is [TASKS-B.md](TASKS-B.md); the
@@ -11,7 +11,7 @@ participant's sheet — the task texts alone, nothing below — is
 filter's criteria select exactly that set and the action is *Star it* — the only action in
 either set, one tick, nothing to create or name. "Also correct" forms count as solved. Both
 groups are scored after the session by running the saved filters' criteria through
-`serve.py`'s `/match`, not by reading the sheet; tasks 6 and 7 also ask for something
+`serve.py`'s `/match`, not by reading the sheet; tasks 5 and 6 also ask for something
 written on the sheet, scored as described under each.
 
 **Where the numbers come from.** Every count below is **conversations** first — the number
@@ -22,29 +22,33 @@ were compared against Gmail's own search (`messages.list(q=…)`, paged and coun
 2026-11-01 and 2026-11-06 with zero differences, conversations against `threads.list` the
 same way; both recounted through `serve.py` on 2026-11-09. One window changed on that day:
 *Date within* "1 month" is a calendar month either side in Gmail (`after:2026/8/15
-before:2026/10/16` for 15 Sep, read off the search box), not 30 days — task 7's search
+before:2026/10/16` for 15 Sep, read off the search box), not 30 days — task 6's search
 count follows Gmail.
+
+**The task texts say "or" wherever the filter needs an OR** ("an incoming transfer or a
+payment confirmation", "from Nordlys Store or Kiosk24", "bookings or reservations"): the
+trap is how Gmail wants it written, not whether an OR is wanted.
 
 **What the experiment build of the panel shows**, and which tasks test it:
 
 - **Count** — conversations, the messages in them under it, on every keystroke; unchanged
-  when a box narrows nothing; at 0 a red box saying something is wrong and in which field
-  the count drops to 0: tasks 2, 3, 4, 5. With *Date within* set, the amber *As a filter*
-  line under the count — what Gmail keeps when the date is dropped: task 7. A date range
-  that reaches past today is amber, not red (nothing can be wrong about mail not yet sent).
-- **Check the wording** — read off the typed text alone: a lower-case `or` or an `and`
-  (Gmail ignores both, so every word becomes required), a comma between two terms
-  (nothing to Gmail; the comma Gmail's own autocomplete leaves at the end of an address
-  is not one), and a phrase of several words next to an OR without quotes (OR joins only
-  its two neighbours): tasks 2, 4, 5.
+  when a box narrows nothing; at 0 a red box naming the field where the count drops to 0:
+  tasks 1, 2, 3, 4. With *Date within* set, the amber *As a filter* line under the count —
+  what Gmail keeps when the date is dropped: task 6. A date range that reaches past today
+  is amber, not red (nothing can be wrong about mail not yet sent).
+- **Check the wording** — the box's own text with the mistake marked and one line under
+  it: a lower-case `or` or an `and` (Gmail ignores both, so every word becomes required), a
+  comma between two terms (nothing to Gmail; the comma Gmail's own autocomplete leaves at
+  the end of an address is not one), and a phrase of several words next to an OR without
+  quotes (OR joins only its two neighbours): tasks 1, 3, 4.
 - **Addresses containing “…”** — every sender address in the mailbox that contains what is
-  being typed in From, with its count, before the word is complete (`git` → the three
-  GitHub addresses): tasks 1, 5, 6. Gmail's own autocomplete knows only the account's
-  contacts.
+  being typed in From, with its count and a copy button, before the word is complete
+  (`nord` → Nordlys Store's and Nord Hub's addresses): tasks 4, 5. Gmail's own autocomplete
+  knows only the account's contacts.
 - **Things to check** — close matches when a box catches nothing (a typo, a misremembered
-  name): tasks 3, 5.
-- **Top senders** — who is behind the match, to find addresses and compare senders:
-  tasks 1, 3, 5, 6.
+  name): tasks 2, 4.
+- **Top senders** — who is behind the match, with addresses to copy, to find an address or
+  compare senders: tasks 2, 4, 5.
 
 **The control group** (plain Gmail) previews a filter the only way Gmail offers: fill the
 criteria in the filter dialog and press *Search* instead of *Create filter*. Gmail then
@@ -55,26 +59,10 @@ mail-E" under each task is that path.
 
 ---
 
-### 1 · GitHub, every address → star  *(warm-up: Addresses, Top senders)*
-
-**Task.** GitHub sends you emails from several different addresses. Make a filter that
-puts a star on all emails from GitHub, from every one of its addresses.
-
-**Ideal.** From `github.example` → Star it. **897** (897). Also correct: From `github`.
-
-**Wrong turns.** One address only: `noreply@github.example` 260,
-`notifications@github.example` 585, `education@github.example` 52. While `git` is being
-typed, *Addresses containing “git”* already lists the three with their counts; with
-`github` in the box, Top senders lists them as dependabot[bot] 585, GitHub 260, GitHub
-Education 52.
-
-**Without mail-E.** Search `github`, read the three sender names in the list and hover them
-for the addresses; how many each sends needs one search per address.
-
-### 2 · hello OR hi → star  *(warm-up: Count — the OR / AND card)*
+### 1 · hello OR hi → star  *(warm-up: Count — the OR / AND card)*
 
 **Task.** Make a filter that puts a star on every email that contains the word "hello"
-or the word "hi". One of the two words is enough.
+or the word "hi".
 
 **Ideal.** Has the words `hello OR hi` → Star it. **2 386** (3 653).
 
@@ -82,12 +70,12 @@ or the word "hi". One of the two words is enough.
 is hello AND hi, and no message has both; `hello hi` and `hello AND hi` are the same 0.
 `hello` alone 678 (678) — 260 of them only because Tech Weekly writes from
 hello@techweekly.example and Gmail searches the From header too; `hi` alone 1 708 (2 975).
-*Check the wording* says so.
+*Check the wording* shows `hello or hi` with the `or` marked.
 
 **Without mail-E.** *Search* in the filter dialog: `hello or hi` returns an empty list,
 the same signal with more clicks; the two partial counts need two more searches.
 
-### 3 · a misremembered name, attachments only → star  *(Things to check)*
+### 2 · a misremembered name, attachments only → star  *(Things to check)*
 
 **Task.** A friend sends you photos. You remember her name as "Laura Fisher", but you
 are not sure about the spelling. Make a filter that puts a star on her emails that have
@@ -105,12 +93,11 @@ the spelling hint is the only mailbox-aware one; Gmail never guesses spellings.
 **Without mail-E.** Search `laura fisher has:attachment` → no results and no mailbox-based
 suggestion; the participant has to try other spellings or browse the inbox for a Laura.
 
-### 4 · Fjord Bank, money coming in → star  *(Count, Check the wording)*
+### 3 · Fjord Bank, money coming in → star  *(Count, Check the wording)*
 
-**Task.** Fjord Bank sends you many kinds of emails from one address: incoming
-transfers, payment confirmations, balance notices and other alerts. Make a filter that
-puts a star on two kinds only: the incoming transfer emails and the payment confirmation
-emails. All the other bank emails must stay without a star.
+**Task.** Fjord Bank sends you several kinds of emails from one address. Make a filter
+that puts a star on every email that is an incoming transfer or a payment confirmation —
+and on nothing else from the bank.
 
 **Ideal.** From `fjordbank.example` + Subject `"incoming transfer" OR "payment confirmation"`
 → Star it. **221** (221). Also correct: the same phrases in Has the words with the same
@@ -118,20 +105,21 @@ From.
 
 **Wrong turns.** Subject `incoming transfer OR payment confirmation` without quotes → 0:
 Gmail reads it as incoming AND (transfer OR payment) AND confirmation; *Check the wording*
-says a phrase next to an OR needs quotes. `transfer OR payment` 445 (outgoing transfers and
-payment reminders come along); `incoming OR payment` 341; the quoted phrases without the
-From 272 (shops' payment confirmations join); From alone 650.
+shows the box with both phrases marked and says a phrase next to an OR needs quotes.
+`transfer OR payment` 445 (outgoing transfers and payment reminders come along);
+`incoming OR payment` 341; the quoted phrases without the From 272 (shops' payment
+confirmations join); From alone 650.
 
 **Without mail-E.** *Search* with the unquoted form gives an empty list, the same signal;
 `transfer OR payment` lists 445 conversations that look right until the subjects are
 read, and narrowing means knowing both `subject:` and the quotes.
 
-### 5 · receipts from two shops with the document attached → star  *(Count, Top senders, Check the wording, Things to check)*
+### 4 · receipts from two shops with the document attached → star  *(Count, Top senders, Check the wording, Things to check)*
 
 **Task.** Two shops, Nordlys Store and Kiosk24, send you receipts with a PDF attached.
 They also send order confirmations, shipping notices and deals. Make one filter that puts
-a star on the receipts that have an attachment, from both shops. Nothing else from the
-two shops may get a star.
+a star on every receipt with an attachment that comes from Nordlys Store or Kiosk24.
+Nothing else from the two shops may get a star.
 
 **Ideal.** From `nordlys.example OR kiosk24.example` + Has the words `receipt` + Has
 attachment → Star it. **102** (102): Nordlys Store 87, Kiosk24 15. Also correct: the
@@ -141,17 +129,18 @@ addresses `orders@nordlys.example OR orders@kiosk24.example` with the same word 
 "receipt" in the body only, under an order-confirmation subject, so Top senders loses the
 Kiosk24 row. Without the word 158 (other attachments from the shops); without the
 attachment box 300; one shop 87; `nordlys.example, kiosk24.example` → 0 — a comma is
-nothing to Gmail, every word is then required — and *Check the wording* says so; the word
-and the box without a From 142 (Nord Hub 9, Bramble & Co 7, Amber Gear 4 … join). While
-`nord` or `kiosk` is being typed, *Addresses containing* shows the shops' addresses.
+nothing to Gmail, every word is then required — and *Check the wording* marks the comma;
+the word and the box without a From 142 (Nord Hub 9, Bramble & Co 7, Amber Gear 4 …
+join). While `nord` or `kiosk` is being typed, *Addresses containing* shows the shops'
+addresses with copy buttons.
 
 **Without mail-E.** *Search* with `subject:receipt` lists 87 conversations from one shop
 and looks complete; the Kiosk24 receipts are found only by searching that shop and
 opening messages. The comma form gives an empty list, the same signal.
 
-### 6 · who sends the most booking mail? → star  *(Top senders)*
+### 5 · who sends the most booking mail? → star  *(Top senders)*
 
-**Task.** Several companies send you emails about bookings and reservations. First find
+**Task.** Several companies send you emails about bookings or reservations. First find
 out which sender sends you the most of these emails and write its name on the sheet. Then
 make a filter that puts a star on every email from that sender.
 
@@ -173,7 +162,7 @@ tallying sender names, or guess candidates from memory and search each one to co
 pagers (Fjordline 203 against Søvang 162) — which only confirms a guess, never that no
 other sender has more.
 
-### 7 · Hotel Søvang's September reservations → star  *(Count — the "As a filter" line, Date within)*
+### 6 · Hotel Søvang's September reservations → star  *(Count — the "As a filter" line, Date within)*
 
 **Task.** You want your Hotel Søvang reservation emails from September 2026, and only
 those, to have a star. Set up a filter for that. Before you click *Create filter*, write
@@ -214,8 +203,8 @@ dropped.
 
 **Counterbalancing.** With two sets and two conditions, each participant gets one set per
 condition; which set goes with which condition, and which comes first, rotate in a 2×2
-within each moderator's participants. Tasks 1–2 of the set the participant starts with
-are the training; the other set's 1–2 are run too, so both blocks open the same way.
+within each moderator's participants. Task 1 of the set the participant starts with is
+the training; the other set's task 1 is run too, so both blocks open the same way.
 
 **Verification.** `python3 test_synth.py` guards the mailbox's shape. The counts above
 come from `serve.py`'s `/match` over `demo.db` (`count` and `conversations`; `bySender`

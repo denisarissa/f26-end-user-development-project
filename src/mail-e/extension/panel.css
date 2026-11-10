@@ -292,6 +292,63 @@ button { font: inherit; border-radius: 0; }
   min-width: 0;
 }
 .sender-n { color: var(--muted); margin-left: auto; flex: 0 0 auto; }
+/* copies the address; the toast below confirms it */
+.copy {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 1px 6px;
+  border: 1px solid var(--faint);
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font: 500 11px/14px var(--title-font);
+  cursor: pointer;
+}
+.copy:hover, .copy:focus-visible { color: var(--accent); border-color: var(--accent); outline: none; }
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 20;
+  max-width: calc(100vw - 16px);
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+.toast:not([hidden]) { animation: fade-in 0.12s; }
+
+/* experiment build: a wording mistake is shown as the box's own text with the mistake marked */
+.wording { margin: 0 0 10px; }
+.wording:last-child { margin-bottom: 0; }
+.wording-field { display: block; margin-bottom: 2px; font-size: 12px; color: var(--muted); }
+.field-text {
+  display: block;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 6%, var(--bg));
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.field-text mark {
+  padding: 0 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--amber) 40%, transparent);
+  color: inherit;
+  font-weight: 600;
+}
+.wording .hint-item { margin: 4px 0 0; font-size: 13px; line-height: 18px; }
 
 /* Gmail's mail list: read rows tinted with the page, unread on the paper in bold, a
    hairline between rows, and the row lifting on hover the way Gmail's do */

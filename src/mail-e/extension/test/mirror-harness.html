@@ -300,6 +300,23 @@
       /into the future/.test(future) && /Without the date: \d/.test(future) && !d.querySelector('.zero-box'), [future, text('.zero-why')]);
     type('f-date', '2026-09-20');
     await beat();
+    // A wording mistake is shown as the box's own text with the mistake marked, one line under it
+    type('f-has', 'hello or hi');
+    await beat();
+    const marks = [...d.querySelectorAll('.wording .field-text mark')].map((m) => m.textContent);
+    check('a small “or” is marked inside the box\'s own text', marks.join() === 'or' && /Write OR in capitals/.test(text('.wording .hint-item') || '')
+      && (text('.wording .field-text') || '') === 'hello or hi', [marks, text('.wording .hint-item'), text('.wording .field-text')]);
+    type('f-has', 'faktura');
+    await beat();
+    // Senders and addresses share one row renderer: a partial "git" lists the GitHub addresses
+    type('f-from', 'git');
+    await beat();
+    check('no “?” buttons anywhere, and every address row has a copy button',
+      !d.querySelector('.help') && d.querySelectorAll('.senders .sender').length > 0
+      && d.querySelectorAll('.senders .sender').length === d.querySelectorAll('.senders .copy').length,
+      [d.querySelectorAll('.help').length, d.querySelectorAll('.senders .sender').length, d.querySelectorAll('.senders .copy').length]);
+    type('f-from', 'allegro');
+    await beat();
     const line = text('#mirror .mirror-criteria') || '';
     check('the banner shows the whole filter in Gmail\'s notation', /Gmail's filter dialog:/.test(text('#mirror') || '')
       && ['from:allegro', 'faktura', 'larger:5M', 'within 2 weeks of 2026-09-20', 'in:inbox', 'has:attachment'].every((s) => line.includes(s)), line);
