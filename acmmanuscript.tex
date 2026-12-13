@@ -233,19 +233,18 @@ However, creating an effective filter is difficult\cite{park2019email} and Gmail
 Research indicates the end-users rarely perform testing and they often show over-confidence\cite{ko2011euse} which makes the problem solving experience more difficult. The research on liveliness suggests that the immediate feedback is very effective on this matter and it should draw attention to potential errors\cite{tanimoto1990viva,tanimoto2013perspective,rothermel2000wysiwyt}. However, these suggestions have not been tested in a rule editor.
 \\
 We present mail-E, a Chrome extension that adds a live, read-only test bench beside Gmail to show the number of emails caught by the Gmail filter, sender details, highlights nar-matches, and, most importantly, provides a warning if the filter is structured in a way that Gmail interprets differently. We address three research questions as our study:
-\\
+
 \begin{enumerate}
-  \item RQ1- Correctness. To what extend, live feedback help end-users write more accurate trigger-actions than an editor’s own search?
-  \item RQ2- Judging Correctness. Does such feedback help end-users judge whether their rule creation is accurate?
+  \item RQ1- Correctness. How does live feedback help end-users to write more accurate trigger-actions than an editor’s own search?
+  \item RQ2- Judging Correctness. How does live feedback help end-users to judge whether their rule creation is accurate?
   \item RQ3- Experience and Workload. What impact does such feedback have on end-users  understanding and performance during rules writing and testing?
 \end{enumerate}
 
-\\
 We have studied these research questions in a within-subject study on 30 participants, most without filter creation experience. Each solved six tasks with only Gmail filter dialog and six tasks on Gmail with the extension, mail-E. Participants reported a better user experience and lower workload and they preferred using mail-E as their assistant. Our contribution is a live testing mechanism for end-user rules, an evaluation focusing on accuracy, user confidence.
 
 
 \section{Background and Related Work}
-mail-E helps end users test an email filter while they write it. It runs as a side panel next to Gmail's own filter dialog and, on every keystroke, shows how many conversations the filter would catch and who sends them, lists the sender addresses that match what is being typed, suggests close matches when a box catches nothing, and warns when the criteria are written in a way Gmail reads differently from how people do. This section reviews the work behind that design: why email filters need testing support (2.1), how end users test programs and where they go wrong (2.2), why the feedback has to be live (2.3), how existing tools fall short (2.4), and the gap this leaves (2.5).
+mail-E is a live test bench that sits beside Gmail's filter dialog and shows what a filter will catch while the user writes it. This section reviews the work behind that design: why email filters need testing support (2.1), how end users test programs and where they go wrong (2.2), why the feedback has to be live (2.3), how existing tools fall short (2.4), and the gap this leaves (2.5).
 
 \subsection{Email Filters as End-User Programs}
 Email is now used not only to communicate but also to manage tasks and keep personal archives, and the resulting overload makes important messages easy to lose \cite{whittaker1996email}. The main tool users have against it is the filter editor built into their email service, such as Gmail filters \cite{google_gmail_filters} and Outlook rules \cite{microsoft_outlook_rules}. A filter is a small trigger-action program: a set of conditions on a message leads to a fixed list of actions \cite{rahmati2017ifttt}. Mail filter editors are therefore trigger-action editors that almost every email user has access to, although they are among the least expressive. Writing filters that do what the user intends is still hard. In a one-week deployment by Park et al. \cite{park2019email}, 12 participants, all engineering students who could program in Python, mostly preferred writing Python scripts to using their mail client's rule editor (10 of 12). Some called the editors cumbersome and said it was hard to write rules that worked. The authors conclude that users need better ways to debug and test automations.
@@ -257,12 +256,7 @@ End users rarely test systematically, and they are overconfident: in spreadsheet
 \\
 Expected-outcome testing has a weakness of its own: the user acts as the oracle. Phalgune et al. \cite{phalgune2005garbage} found that 17.1\% and 22.5\% of end users' correctness judgements in two tasks were mistaken, and most of these mistakes accepted a wrong value as correct. A testing tool should therefore make unexpected outcomes easy to notice, rather than rely only on users confirming what they expected.
 \\
-Trigger-action rules are learnable by non-programmers \cite{ur2014practical} but easy to misread. Brackenbury et al. \cite{brackenbury2019bugs} identified ten classes of trigger-action bugs, eight of which impaired how well participants could predict a rule's behaviour. Smart-home research has built tools that show users what their rules will do before they rely on them:
-\begin{itemize}
-    \item FORTNIoT \cite{coppers2020fortniot} simulates rules forward in time. Participants missed 1.4\% of upcoming state changes with it, against 24.4\% without it.
-    \item AutoTap \cite{zhang2019autotap} lets users state properties their home must always or never satisfy, and generates or repairs rules to meet them. Novice users made significantly fewer mistakes expressing the behaviour they wanted than when writing rules directly.
-    \item TapDiff \cite{zhao2021tapdiff} visualises how two versions of a rule set behave differently, and in an online experiment with 107 participants these views helped participants choose the program matching their goal in complex scenarios where a syntax-only diff performed poorly.
-\end{itemize}
+Trigger-action rules are learnable by non-programmers \cite{ur2014practical} but easy to misread. Brackenbury et al. \cite{brackenbury2019bugs} identified ten classes of trigger-action bugs, eight of which impaired how well participants could predict a rule's behaviour. Smart-home research has built tools that show users what their rules will do before they rely on them. FORTNIoT \cite{coppers2020fortniot} simulates rules forward in time, and participants missed 1.4\% of upcoming state changes with it, against 24.4\% without it. AutoTap \cite{zhang2019autotap} lets users state properties their home must always or never satisfy and generates or repairs rules to meet them, and novice users made significantly fewer mistakes expressing the behaviour they wanted than when writing rules directly. TapDiff \cite{zhao2021tapdiff} visualises how two versions of a rule set behave differently, and in an online experiment with 107 participants these views helped participants choose the program matching their goal in complex scenarios where a syntax-only diff performed poorly.
 The mechanism, showing users what their rules would do before enabling them, is therefore well established. However, it has only been built for smart homes, in research prototypes, and mostly evaluated on how well users understand rules. It has not been tested in a mainstream rule editor, or on whether non-programmers end up writing \emph{correct} rules.
 
 \subsection{Liveness as a Feedback Mechanism}
@@ -294,17 +288,7 @@ None of these tools tells the user, while they edit a rule, what the rule will c
 \subsection{Research gap}
 Section 2.1 shows that people write email rules in mainstream editors and cannot see their effect before it happens. Section 2.2 shows that previewing rule behaviour helps users understand and check smart-home rules \cite{coppers2020fortniot,zhang2019autotap,zhao2021tapdiff}, and that end users without testing training can test their programs when the support is built into the environment \cite{rothermel2001methodology,burnett2003assertions,rothermel2000wysiwyt}. Section 2.3 argues that such feedback must be live to be used, and that it must make mistakes easy to notice instead of relying on the user to spot them \cite{phalgune2005garbage,rothermel2000wysiwyt}. To our knowledge, no work has added this kind of feedback to a mainstream email rule editor, or measured its effect on the correctness of filters written by non-programmers.
 \\
-mail-E fills this gap with a live test bench beside Gmail's filter dialog. It reads the criteria as the user types them and evaluates them against a local copy of the mailbox, with no effect on the account itself. On every edit it updates the following views:
-\begin{enumerate}
-    \item Count: how many conversations, and messages in them, the filter catches. The count turns red at zero and names the box where the matches dropped to zero. When Date within or Search is set, an extra line states what the saved filter will catch, since Gmail drops these two fields when the filter is created.
-    \item Check the wording: the criteria with the likely mistake marked, such as a lower-case \texttt{or} or \texttt{and}, a comma between two terms, or a phrase of several words next to an \texttt{OR} without quotes, with one line explaining how Gmail reads it.
-    \item Addresses: every sender address that contains what is being typed in From, with its count and a button to copy it.
-    \item Things to check: close matches, such as a similar sender name, when a box catches nothing, for example after a typo or a misremembered name.
-    \item Top senders: who sends the matched mail, so the user can check that the filter catches the senders they meant and compare senders.
-\end{enumerate}
-After the filter is saved, the panel also confirms what was created, with its criteria and its current count, where Gmail itself only shows a brief notice.
-\\
-Unlike the smart-home tools, the test bench runs inside an editor users already have and on a mailbox rather than a simulated home. Unlike Gmail's search results, it updates while the user types, agrees with what the saved filter will do, and points out likely mistakes instead of leaving the user to find them. The underlying model is generic: a rule is a set of conditions over item attributes that leads to actions, applied to a collection of items. Gmail is only the platform we study. The same model covers Outlook rules and trigger-action platforms such as IFTTT, so the contribution is a testing mechanism for end-user rules, not an email feature.
+mail-E fills this gap with a live test bench beside Gmail's filter dialog. It evaluates the criteria against a local copy of the mailbox on every edit, with no effect on the account, and shows a live count of what the filter catches, wording warnings, matching sender addresses, close matches and top senders (Section~\ref{sec:tool} describes each view). Each limitation above is addressed by this design. The smart-home tools preview rules only in simulated homes and research prototypes, whereas mail-E runs inside the editor people already use and on their own mailbox. Gmail's search preview must be run by hand, can disagree with the saved filter, and says nothing when the criteria are misread, whereas mail-E updates while the user types, reports what the saved filter will actually catch, and points out likely mistakes so users do not have to find them alone. Zapier, Power Automate, Google Home and Home Assistant test a single sample, run or condition, and some execute real actions, whereas mail-E covers the whole mailbox and executes nothing. Finally, because live values alone left users overconfident \cite{rothermel2000wysiwyt}, mail-E pairs them with pointers to likely mistakes rather than asking users only to judge the result. The underlying model is generic: a rule is a set of conditions over item attributes that leads to actions, applied to a collection of items. Gmail is only the platform we study. The same model covers Outlook rules and trigger-action platforms such as IFTTT, so the contribution is a testing mechanism for end-user rules, not an email feature.
 
 \section{The Proposed Software Tool}
 \label{sec:tool}
@@ -414,15 +398,15 @@ Because the interviewer and observer often cannot evaluate the correctness of a 
 Due to the limitations of the study (expand?), the definition of each assigned result could not be ascertained until all of the studies were complete, whereupon a standard was created based on the range and possibilities of error. It could be argued that the domain space for possible erroneous filters should have been explored alongside the consideration of the study design.
 
 \section{Discussion}
-
+This section interprets our results focusing on testing and verfication area of end-user software engineering(EUSE). 
+\subsection{Lesson Learned}
+\subsection{Implications for Theory}
+\subsection{Implications for Practice}
 \subsection{Threats to validity}
 
 \section{Conclusion and Future Work}
-\subsection{Conclusion}
 
 Our aim was to support end users in testing and verifying the email filters they write, without asking them to learn a new tool. mail-E does this by adding live feedback \cite{tanimoto1990viva} to Gmail's own filter dialog: while the user types, it shows what the filter will catch, who sends that mail, which addresses match, likely typos, and wording that Gmail reads differently from how people do. The objective was met. With mail-E, participants wrote clearly more correct filters, mostly because far fewer of their attempts ended without a filter that caught the intended mail, and they did so in a similar amount of time, with lower workload and a better experience. Almost all of them preferred to keep using it. The benefit was similar for participants who had never made a filter and for those who had made one or two, which were nearly all of our participants, and it was smallest for the date task. These findings come from a controlled study on a test mailbox with simple tasks.
-
-\subsection{Future Work}
 
 Most of the future work concerns the tool itself, and much of it comes from what participants asked for. The clearest request was more guidance on how filters work and what they can do. Several participants did not know that Gmail needs a capital \texttt{OR}, quotes around phrases, or which fields a filter can use, and one received the same warning again after fixing her filter without being told what was still wrong. mail-E should therefore explain each warning in terms of the user's own filter, propose the change that fixes it, and offer a short in-panel guide with examples of what a filter can and cannot do, for instance that it only acts on new mail. Several participants also asked for a chat or assistant to which they could describe the filter they want; a language model could draft the criteria, with the live preview acting as the check on the draft.
 
