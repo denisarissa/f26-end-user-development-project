@@ -387,7 +387,42 @@ One important limitation is that the extension works on a local copy of the mail
 \subsection{Participant Recruitment}
 \subsection{Experimental Setup}
 \subsection{Experimental Procedure}
+
+\subsubsection{Introductory for participants}\mbox{}\\
+
+Before starting the experiment participants received information about the study through four different methods.
+First, participants were briefly introduced to the project when they were initially invited to participate. They were given a short description of Mail-E and the purpose of the study, explaining that they would be asked to complete a series of email filtering tasks both with and without the Mail-E tool, followed by questions about their experience.
+Second participants received a consent form (see Appendix X) which provided more detailed information about the study including its purpose, the activities involved and the expected duration of the session. Participants were informed that they would complete email filtering tasks under two conditions one being using Gmail’s standard filter interface alone and the other using it together with Mail-E. the form also explained how data would be collected and handled including screen and audio recording observations and questionnaire responses. Furthermore, participants were informed about their rights regarding voluntary participation withdrawal and data deletion. All participants were required to sign the consent form before proceeding with the experiment.
+Third after signing the consent form participants received a brief introduction from the moderator to both interfaces. For Gmail the moderator demonstrated how to access the filter functionality. When participants reached the Mail-E condition, the moderator introduced the tool by showing them how to open it and providing a general explanation of its purpose. However, the introduction to Mail-E was deliberately kept brief and did not include a detailed demonstration of its features or functionality. This was done to avoid influencing participants initial impressions or interfering with the natural learning process as they became familiar with the tool during the tasks.
+Finally, participants received an instruction sheet before starting the tasks. The sheet provided basic instruction on how to create Gmail filters, including how to access the filter dialog, enter filter criteria and apply the required action (see appendix X). it also explained the general guidelines for completing the task such as working through them in order and moving on if they were unable to complete a task. Participants were allowed to referee to the instruction sheet throughout the experiment whenever they needed assistance with the basic Gmail filtering functionality. This ensured that participants had access to the same instruction during the tasks and could consult them without requiring additional guidance from the moderator. 
+
+\subsubsection{Task setup}\mbox{}\\
+
+before starting the tasks, participants were asked to answer a short set of participant information questions. These questions covered their age, field of study, frequency of Gmail usage, previous experience with creating email filters, familiarity with search operators such as “OR” and “AND” and their general technical experience. This information was collected to provide context about the participants’ backgrounds and their familiarity with email filtering.
+The experiment followed a within-subject design in which all participants tested both conditions of using Gmail’s standard filter interface without Mail-E which was done with test set case A and using Gmail together with Mail-E which was test set case B. each participant completed six email filtering tasks in each condition.
+To account for potential order effects the order of the two conditions was counterbalanced by dividing participants into two groups. Group A containing 50\% of the participants started with test case A using Gmail without Mail-E and subsequently completed test case B using Gmail with Mail-E. Group B consisting of the remaining 50\% of the participants followed the opposite order starting with test case B before completing test case A. The two test cases followed the same task structure and requirements but used different names. This approach was intended to reduce potential order effects, such as participants becoming more familiar with email filtering through their experience with the first condition.
+After completing each test case participants were asked to complete two rating questionnaires the first being the User Experience Questionnarie-Short (UEQ-S) and then the NASA Task Load Index (NASA-TLX). The UEQ-S was used to assess the participants’ user experience while NASA-TLX was used to evaluate their perceived workload during the tasks.
+Finally, participants answered a set of open-ended questions about their overall experience with the two conditions. These questions addressed the difficulties they encountered, potential sources of confusion, their opinions on Mail-E's user interface, and possible improvements. Participants were also asked which of the two approaches they preferred and what they considered the biggest difference between them.
+
+
 \subsection{Data Collection and Analysis}
+
+\subsubsection{Data collection}\mbox{}\\
+
+Several types of data were collected during the experiment to evaluate the functionality and user experience of Mail-E and compare it with Gmail's standard filter interface.
+First as mentioned in section 4.3.2, participant background information was collected through a short questionnaire before the tasks. This included participants’ age, field of study, frequency of Gmail usage, previous experience with creating email filters, familiarity with search operators and general technical experience. These responses provided background information that could help contextualize the participants’ performance and experiences.
+Second, data was collected during the completion of the tasks under both conditions of test case A and B. For each task the outcome was recorded and categorized as full, partial or failed completion. Observer notes were also taken to document participants’ interactions with the interfaces including difficulties, errors and other relevant observations. In addition, the sessions were recorded through screen and audio recordings to document participant’s interactions and comments during the experiment.
+Third participants’ subjective experiences were collected through two rating questionnaires after each test case. As described in section 4.3.2 was the UEQ-S was used to assess the perceived user experience while the NASA-TLX was used to measure participants’ perceived workload across six dimensions (mental demand, physical demand, temporal demand, performance, effort and frustration).
+ Finally, qualitative data was collected through open-ended questions at the end of the experiment. Participants were asked about the difficulties they encountered, anything that confused them, their opinions on Mail-E’s user interface and which of the two approaches they preferred.
+
+\subsubsection{Data analysis}\mbox{}\\
+
+The collected data was analyzed using a combination of quantitative and qualitative analysis methods.
+The quantitate data consisted of task outcomes and questionnaire ratings. Task outcomes were analyzed by comparing the number of fully, partially and failed completed tasks in each condition. This provided a basis for evaluating differences in task performance between Gmail alone and Gmail with Mail-E.
+The EUQ-S responses were analyzed by calculating and comparing the questionnaire scores for the two conditions to evaluate differences in perceived user experience. Similarly, NASA-TLX responses were analyzed by comparing the ratings across the six workload dimensions to identify differences in participants’ perceived workload between the two conditions.
+The qualitative data consisted of observer notes, screen and audio recordings and participants’ responses to the open-ended questions. These data were reviewed to identify recurring patterns related to participants’ difficulties, errors, confusion and interactions with the interfaces. The open-ended responses were examined to identify common themes regarding the usability of Mail-E suggested improvements and participants’ preferences between the two approaches. The observations and recordings were used to provide additional context for the questionnaire responses and task performance data.
+
+
 
 \section{Results}
 
@@ -400,6 +435,15 @@ Due to the limitations of the study (expand?), the definition of each assigned r
 \section{Discussion}
 This section interprets our results focusing on testing and verfication area of end-user software engineering(EUSE). 
 \subsection{Lesson Learned}
+The important lesson from this study is end-user often unsee where a rule creation went wrong. Gmail accepts almost any condition and save the filter without giving any feedback or warning. As a result, when a filter catches nothing, end-user does not know anything about it and feels confident about tasks. We have found similar study that Ko et al.\cite{ko2011euse} describe: end-users rarely test their progarm and often seem overconfident. With the help of our tool, we tried to make an effect of visibilty while rules are being written. 
+\subsubsection{Making errors visible (RQ1)}\mbox{}\\
+We have compared success between two scenarios and the participants wrote more accurate filters with mail-E. Most of the filters failed when they tried to use "or" operators as Gmail does not show that how it should b written while setting the rules, with mail-E the count drops a lot and the panel pointed to the reason causing it. This particular findings aling with Brackenbury et al.\cite{brackenbury2019bugs} disscussion about trigger-action bugs making it hard to the end-user to predict what will be the outcome of the rule. It also supports the finding from Phalgune et al.\cite{phalgune2005garbage} that a tool should make unexpected results easy to notice as end-user often accepts wrong results as correct.
+However, our tool helped least on the date task. The panel showed that the created filter would catch more emails than the search, as Gmail drops the "date within" field. The dialog of Gmail does not show end-users how to write a date condition that is kept, and mail-E does not suggest anything about that issue. It shows the problem like FORTNIoT\cite{coppers2020fortniot}, but It would be great we could adapt the idea from AutoTap\cite{zhang2019autotap} to go one step further and suggest repairs to rules.
+\subsubsection{Confidence VS Correctness (RQ2)} \mbox{}\\
+To assess correctness, we compared how participants judged their own filters with how the filters actually worked. End-users need feedback to point out possible mistakes \cite{rothermel2000wysiwyt}. With this in mind, our tool is designed to combine the live count with word warnings, close matches and top senders. The results suggest that the combination helped the participants to judge their filter creation more accurately in most cases.
+\subsubsection{Effortless testing (RQ3)}
+\mbox{}\\
+We compared workload and experience ratings, time to complete each task and participants' preference between two scenarios. With mail-E, participants reported better experience with lower workload, and they preferred to keep using it.
 \subsection{Implications for Theory}
 \subsection{Implications for Practice}
 \subsection{Threats to validity}
