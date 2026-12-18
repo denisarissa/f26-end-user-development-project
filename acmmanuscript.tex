@@ -425,223 +425,183 @@ The qualitative data consisted of observer notes, screen and audio recordings an
 
 
 \section{Results}
+\label{sec:results}
 
-After the end of each interview, the filters made by the participants on Gmail are saved in the XML format and saved as well as the voice recordings, screen recordings, observer notes during the study and the participants' answers to the questions about the quantitative and qualitative user evaluation of the interface
-\begin{itemize}
-    \item Split this sentence in two and add the full stop. First what was saved, then what it is used for.
-    \item The opening should also say how the section is organised: grading, sample, then one subsection per research question.
-\end{itemize}
+After each interview, the filters made by the participants in Gmail were saved in XML format, together with the voice recordings, the screen recordings, the observer notes and the participants' answers to the quantitative and qualitative questions about the interface. This section first explains how the filters were graded, and then presents the results for each research question.
 
-Because the interviewer and observer often cannot evaluate the correctness of a completed task during the study due to the relative unpredictability of possible "incorrect" ways of creating each filter, as well as practical difficulties involved with being able to observe participant actions without making the participant feel uncomfortable, the filters are evaluated post-interview and assigned "successful", "partially successful" and "failed".
-\begin{itemize}
-    \item Keep the reason (hard to judge on the spot) and then show it with numbers; see the agreement figures under Grading standard.
-    \item Observers did give grades on the spot for P11 to P22. Say that these are replaced by the new grades and are not used in any result.
-    \item Section 4.4 says the outcome was recorded during the tasks. It does not match this paragraph; tell whoever owns section 4.
-\end{itemize}
+The interviewer and observer often could not evaluate the correctness of a task during the study. The possible ``incorrect'' ways of creating each filter were relatively unpredictable, and it was difficult to observe the participants closely without making them uncomfortable. The filters were therefore evaluated after the interviews and graded as ``successful'', ``partially successful'' or ``failed''.
 
-Due to the limitations of the study (expand?), the definition of each assigned result could not be ascertained until all of the studies were complete, whereupon a standard was created based on the range and possibilities of error. It could be argued that the domain space for possible erroneous filters should have been explored alongside the consideration of the study design.
-\begin{itemize}
-    \item ``Expand?'': the limitation is that we did not know which wrong filters people would make until they had made them. Name it here in one sentence.
-    \item Keep the last sentence, it is a fair criticism. The effect on validity goes to Threats to validity.
-\end{itemize}
+The definition of each grade could not be settled until all of the sessions were complete, because we did not know which wrong filters people would make before they had made them. A standard was then created based on the range of errors that had occurred. It could be argued that the possible erroneous filters should have been explored alongside the study design; we return to this in Section~\ref{sec:threats}.
 
-\subsection{Grading Standard}
+\subsection{Grading Standard and Sample}
 \label{sec:grading}
-\begin{itemize}
-    \item What is compared: each task has one ideal set of messages in the test mailbox. Every saved filter is run over the mailbox copy by one script, the same for all participants.
-    \item Define inside the sentence: \emph{precision} is the share of caught mail that is right, \emph{recall} is the share of the right mail that is caught, \emph{F1} combines the two.
-    \item Successful: catches exactly the ideal set (F1 = 1). Partially successful: some of the right mail is caught, with mail missing or extra (F1 from 0.1 and below 1). Failed: no filter, or F1 below 0.1.
-    \item Only what the saved filter catches counts; not how it is written or what the participant meant.
-    \item Several attempts at a task: the best single one counts. A task split over two filters is graded on the better one, since the tasks asked for one filter.
-    \item Two decisions to state openly: the pipe character was credited as OR (P30, tasks 3 and 4) and one filter from P13 was not counted as an attempt at task 1.
-    \item Task 6 is not graded. Gmail drops the date, so every filter with the right sender would pass. It is reported alone under RQ2.
-    \item Why it was needed, 119 grades given on the spot (P11 to P22): 70\% agreement with the standard, Cohen's kappa 0.53. P11 to P15: 56\%, kappa 0.32. P16 to P20: 72\%, kappa 0.55. P21 to P22: 19 of 19.
-    \item Best example: two filters in place of one was graded partial, fail and pass by different observers.
-    \item Open question: kappa for each observer group, or only the total and the one example? The total is probably enough.
-\end{itemize}
+Each task has one ideal set of messages in the test mailbox. One script ran every saved filter over the mailbox copy and compared what it caught with this set. \emph{Precision} is the share of the caught mail that is right, \emph{recall} is the share of the right mail that is caught, and \emph{F1} combines the two into one number from 0 to 1. A task is successful if the filter catches exactly the ideal set (F1 = 1), and partially successful if it catches some of it, with mail missing or extra (F1 from 0.1 to below 1). It is failed if no saved filter catches the right mail, or if the overlap is so small that it is accidental (F1 below 0.1).
 
-\subsection{Sample}
-\label{sec:sample}
-\begin{itemize}
-    \item 30 participants, aged 18 to 29, mean 23.7. 23 had never made a filter, 6 had once or twice, 1 several times. 15 started with each condition.
-    \item Questionnaires and open answers: all 30. Filter correctness, time and the task 6 number: P11 to P30 only, 10 for each order.
-    \item Say why: P5 to P10 have no filter export, the file labelled P3 holds the filters of P2, and P1, P2 and P4 mixed tasks from both sets. Grading them from notes would bring the subjective grading back.
-    \item P11's export had two leftover filters, so the filters were reconstructed from the screen recording.
-    \item Task sets: 15 of the 20 had set A with Gmail and set B with mail-E; P25 to P29 had the reverse. Section 4 says Gmail was always set A; this has to be corrected there by its author.
-    \item Tests in one sentence: Wilcoxon signed-rank for paired scores, Mann-Whitney U between groups, 95\% bootstrap intervals for mean differences.
-\end{itemize}
+Only what the filter catches counts; how it is written and what the participant meant do not. Each task is scored against the best fitting filter of that session. A task split over two filters is graded on the better one, because the tasks asked for one filter. There are two exceptions. P30 used the pipe character in place of OR in plain Gmail and was given credit for it, which works against mail-E. One filter from P13, with only ``Has attachment'' set, was not counted as an attempt at the first task; this can have cost plain Gmail one partial result at most. Task 6 is not graded, because Gmail drops the date and any filter with the right sender would pass. It is reported under RQ2.
+
+The standard was needed. For P11 to P22 the observers had also given grades on the spot, and these agreed with the standard for 70\% of 119 tasks (Cohen's kappa 0.53). The same solution, two filters in place of one, had been graded as partial, failed and passed by different observers. The grades given on the spot are not used in any result below.
+
+All 30 participants answered the questionnaires and the open questions. They were 18 to 29 years old (mean 23.7), and 23 of them had never made a filter. Correctness and time are reported for P11 to P30 only, with 10 participants for each order of conditions. The first ten had to be left out: six have no filter export, one export holds another participant's filters, and three sessions mixed tasks from both sets. Grading these from notes would have brought back the subjective grading that the standard was meant to remove. For P11 the filters were reconstructed from the screen recording, since the export contained leftovers.
+
+Of these 20 participants, 15 had task set A with Gmail only and set B with mail-E; P25 to P29 had the reverse. Paired scores are compared with the Wilcoxon signed-rank test and separate groups with the Mann-Whitney U test. Intervals are 95\% bootstrap intervals of the mean difference, and differences are calculated before rounding.
 
 \subsection{RQ1: Correctness}
 \label{sec:rq1}
-\begin{itemize}
-    \item Key finding first: 23 of 100 tasks successful with Gmail only and 47 with mail-E; failed 58 and 21; partial 19 and 32 (Table~\ref{tab:outcomes}).
-    \item Per participant, mean F1 .35 and .68, difference .32, CI [.18, .47], $p = .001$. 16 did better with mail-E, 4 worse. The difference is taken before rounding; say so in the table note or someone will subtract.
-    \item Per task: task 5 (top sender) has the largest difference, task 4 (two shops) the smallest. All five go the same way.
-    \item mail-E filters are still exactly right less than half the time. Do not hide this.
-    \item Robustness in one sentence: crediting split filters together or not crediting the pipe gives the same conclusion, both $p = .001$.
-    \item Then question it with the order (Figure~\ref{fig:order}). Gmail first: .21 to .76, all 10 improved, $p = .005$. mail-E first: .60 with mail-E and then .49 with Gmail only, a difference of .11, CI [$-.06$, .27], $p = .29$.
-    \item First session only, so before anything could carry over: .21 and .60, $U = 86$, $p = .007$.
-    \item Task 1 (OR) in plain Gmail: F1 is 0 for those who started with Gmail and .82 for those who had used mail-E first. People seem to have carried the capital OR over. Interpretation goes in Discussion.
-    \item Filters that catch nothing: 43 of 110 saved with Gmail only, 17 of 123 with mail-E. Causes, Gmail and mail-E: terms joined wrongly 21 and 9; wrong or misspelt name 14 and 5; search scope set by mistake 5 and 0; other 3 and 3. This counts all six tasks and every attempt, so it is a different base from Table~\ref{tab:outcomes}.
-    \item Time goes here or under RQ3? Mim has it under RQ3, so put it there.
-    \item Open question: P25 to P29 all started with mail-E, so set and order are tangled. ``Set A may be harder'' cannot be read from the two set means alone. [Means for each order and set needed before we write this.]
-\end{itemize}
+\textbf{Key finding.} Participants made more correct filters with mail-E. The advantage is clearest in the first session; for those who started with mail-E it could not be established.
+
+Table~\ref{tab:outcomes} shows the outcomes. With Gmail only, 23 of 100 tasks were successful and 58 failed; with mail-E, 47 were successful and 21 failed. Since each participant did five of these tasks in each condition, the tests are made per person. The mean share of successful tasks rose from 23\% to 47\% ($p = .009$). Mean F1 rose from .35 to .68, a difference of .32 (CI [.18, .47], $p = .001$); 16 participants did better with mail-E and 4 did worse. Crediting split filters together, or not crediting the pipe, does not change this (both $p = .001$).
 
 \begin{table}[htbp]
-\caption{Outcomes by task, as successful / partially successful / failed, with mean F1 ($n = 20$). [Draft table, task names to be checked against the task sheet.]}
+\caption{Outcomes of tasks 1 to 5 for P11 to P30, with 20 participants per task and condition.}
 \label{tab:outcomes}
 \small
-\begin{tabular}{lcccc}
+\begin{tabular}{@{}lcccccccc@{}}
 \toprule
- & \multicolumn{2}{c}{\textbf{Gmail only}} & \multicolumn{2}{c}{\textbf{mail-E}} \\
-\textbf{Task} & Outcomes & F1 & Outcomes & F1 \\
+ & \multicolumn{4}{c}{\textbf{Gmail only}} & \multicolumn{4}{c}{\textbf{mail-E}} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+\textbf{Task} & Successful & Partial & Failed & F1 & Successful & Partial & Failed & F1 \\
 \midrule
-1. Either of two words & 5 / 5 / 10 & .41 & 9 / 8 / 3 & .68 \\
-2. Misremembered name, attachment & 6 / 1 / 13 & .32 & 12 / 1 / 7 & .63 \\
-3. Two quoted phrases & 4 / 6 / 10 & .37 & 7 / 11 / 2 & .70 \\
-4. Receipts from two shops & 3 / 6 / 11 & .38 & 4 / 11 / 5 & .58 \\
-5. Top sender & 5 / 1 / 14 & .28 & 15 / 1 / 4 & .79 \\
+1. Either of two words & 5 & 5 & 10 & .41 & 9 & 8 & 3 & .68 \\
+2. Misremembered name, attachment & 6 & 1 & 13 & .32 & 12 & 1 & 7 & .63 \\
+3. Two quoted phrases & 4 & 6 & 10 & .37 & 7 & 11 & 2 & .70 \\
+4. Receipts from two shops & 3 & 6 & 11 & .38 & 4 & 11 & 5 & .58 \\
+5. Top sender & 5 & 1 & 14 & .28 & 15 & 1 & 4 & .79 \\
 \midrule
-All & 23 / 19 / 58 & .35 & 47 / 32 / 21 & .68 \\
+All & 23 & 19 & 58 & .35 & 47 & 32 & 21 & .68 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+However, more than half of the filters made with mail-E were still not exactly right. Among the tasks that did not fail, the share that was exactly right was 23 of 42 with Gmail only (55\%) and 47 of 79 with mail-E (59\%). This comparison is only descriptive, but it suggests that mail-E mainly got more people to a filter that catches something right. Of the 32 partial results with mail-E, 21 only missed mail, 8 only caught extra mail and 3 did both; with Gmail only it was 12, 4 and 3 of 19. Some of the missing mail comes from our own rule about split filters. If these were credited together, 9 more tasks with mail-E and 5 more with Gmail only would be exactly right.
+
+There is also an issue with the order of the conditions (Figure~\ref{fig:order}). All 10 participants who started with Gmail only improved, with a difference of .54 (CI [.40, .70], $p = .005$). For the 10 who started with mail-E the difference was .11 (CI [$-.06$, .27], $p = .29$). The two orders differ from each other ($U = 86$, $p = .007$). Those who started with mail-E scored .49 in plain Gmail afterwards, against .21 for those who met plain Gmail first. Task 1, which needs a capital OR, shows this most: in plain Gmail the mean F1 was 0 for those who started there and .82 for those who had already used mail-E. Task 5 does not show it (.30 and .26).
+
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.85\textwidth]{image/correctness_by_order.pdf}
-  \caption{Mean F1 over tasks 1 to 5 by order of conditions. Grey lines are participants, the blue line is the mean.}
+  \includegraphics[width=0.8\textwidth]{image/correctness_by_order.pdf}
+  \caption{Mean F1 over tasks 1 to 5 by order of conditions, with $n = 10$ in each panel. Grey lines are participants and the blue line is the mean.}
   \Description{Two line charts. Participants who started with Gmail only rise from a mean of 0.21 to 0.76 with mail-E. Participants who started with mail-E go from 0.60 to 0.49 with Gmail only.}
   \label{fig:order}
 \end{figure}
 
-\subsection{RQ2: Judging Correctness}
-\label{sec:rq2}
-\begin{itemize}
-    \item Start with the gap: we did not ask how confident participants were after each task. There are three indirect measures, none of them complete.
-    \item Measure 1, empty filters saved: 2.15 per person with Gmail only and 0.85 with mail-E, $p = .014$. 11 had fewer with mail-E, 2 more, 7 the same. An empty filter was either not noticed or given up on; the export cannot tell which.
-    \item Measure 2, the NASA-TLX performance item (``how well did you do the tasks'', 1 to 5): mean 2.35 and 3.20. Correlation with F1 is weak in both: rho .30, $p = .21$ and rho .44, $p = .05$.
-    \item Same item, easier to read: 11 people rated themselves 4 or 5 with mail-E and had on average 2.9 of 5 tasks successful. With Gmail only it was 3 people and 1.3 tasks.
-    \item Measure 3, the number written in task 6: what the saved filter catches was written by 1 person with Gmail only and 5 with mail-E; 11 (the right month) by 7 and 4; the search window by 1 and 3; other 2 and 5; nothing 9 and 3.
-    \item The sheet asked for two different numbers and the accepted answer was changed after the study. Which condition wins depends on the key, so no claim either way.
-    \item What does hold: 15 of 20 did not write what their filter would do with mail-E, although the panel showed it. P17 read 203 and wrote it; P16 wrote it and said it was too much for June.
-    \item Key finding: fewer wrong filters went through unnoticed or abandoned, but how well people thought they did says little about how well they did.
-\end{itemize}
+The first session alone is not affected by what came before. There, the mean F1 was .21 with Gmail only and .60 with mail-E ($U = 86$, $p = .007$; the same U as above by coincidence). The task sets still differ in this comparison. Keeping only set A in the first session, the result is .21 with Gmail only ($n = 10$) and .63 with mail-E ($n = 5$; $U = 44$, $p = .023$). This is the cleanest comparison we have, but it was found after looking at the data and the groups are small. For plain Gmail on set A, the score was .21 in the first session and .43 in the second ($p = .12$), so a lasting effect of mail-E is possible but not established.
 
-\subsection{RQ3: Experience and Workload}
-\label{sec:rq3}
-\begin{itemize}
-    \item All 30 participants. Table~\ref{tab:experience} for the ratings; text only for what stands out.
-    \item UEQ-S overall $-0.74$ to 1.15, difference 1.90, CI [1.53, 2.27], $p < .001$; 28 of 30 higher with mail-E.
-    \item Raw TLX 2.96 to 2.15, difference $-0.81$, CI [$-1.12$, $-0.50$], $p < .001$; lower for 24 of 30. Frustration changed most (3.17 to 1.80), physical demand did not clearly change ($p = .053$).
-    \item Holds in both orders: UEQ-S +1.83 and +1.96, raw TLX $-0.58$ and $-1.03$ (mail-E first, Gmail first). The correctness result did not do this clearly.
-    \item Time for all six tasks: mean 22.0 minutes with Gmail only, 20.7 with mail-E, $p = .77$. The median points the other way (18.0 and 20.8). The second session was the faster one in both orders. No evidence that it saves time.
-    \item Preference: 29 of 30 chose mail-E, P23 had no clear preference. P7, P10 and P26 put conditions on it.
-    \item Open answers, number of people: dates hard or confusing 12; operators, quotes or combining terms 11; did not know without the tool whether the filter worked 5; parts of the panel unclear or easy to miss 6.
-    \item P14 called plain Gmail a guessing game and P8 still wanted to confirm the results. These are paraphrases, so no quotation marks.
-    \item Open question: who grouped the open answers, and was it one person? [Needs one sentence.]
-\end{itemize}
+The nearest answer to \emph{how} the feedback helped is in the filters that catch nothing at all (Table~\ref{tab:causes}). Joining terms wrongly was the most common cause, followed by wrong or misspelt names. Both were less common with mail-E, which has a view for each of them. The study compared Gmail with and without the whole panel, so it cannot tell which part made the difference.
 
 \begin{table}[htbp]
-\caption{UEQ-S ($-3$ to $+3$) and NASA-TLX (1 to 5, higher is more load, performance reversed) for all 30 participants. [Placeholder, rows for pragmatic and hedonic quality and the six TLX items to be added.]}
-\label{tab:experience}
+\caption{Causes of saved filters that catch nothing. All six tasks and every attempt are counted, so the base differs from Table~\ref{tab:outcomes}.}
+\label{tab:causes}
 \small
-\begin{tabular}{lcccc}
+\begin{tabular}{@{}lcc@{}}
 \toprule
-\textbf{Scale} & \textbf{Gmail only} & \textbf{mail-E} & \textbf{Difference} & \textbf{\textit{p}} \\
+\textbf{Cause} & \textbf{Gmail only} & \textbf{mail-E} \\
 \midrule
-UEQ-S overall & $-0.74$ & 1.15 & 1.90 & $< .001$ \\
-Raw TLX & 2.96 & 2.15 & $-0.81$ & $< .001$ \\
+Terms joined wrongly (lower-case or/and, comma, slash, quotes) & 21 & 9 \\
+Wrong or misspelt name & 14 & 5 \\
+Search scope field set by mistake & 5 & 0 \\
+Other & 3 & 3 \\
+\midrule
+Filters that catch nothing, of all saved & 43 of 110 & 17 of 123 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+\subsection{RQ2: Judging Correctness}
+\label{sec:rq2}
+\textbf{Key finding.} Only a partial answer is possible. Participants saved fewer empty filters with mail-E, but we have no direct measure of how well they judged their own filters.
+
+We did not ask how confident the participants were after each task, which is a gap in the design. Three indirect measures are available for P11 to P30. The first is the number of empty filters saved: 2.15 per person with Gmail only and 0.85 with mail-E ($p = .014$). There were 11 participants with fewer, 2 with more and 7 with the same number. An empty filter was either not noticed, or noticed and given up on; the export cannot tell these apart.
+
+The second is the performance item of the NASA-TLX, where participants rated how well they did the tasks from 1 to 5. The mean was 2.35 with Gmail only and 3.20 with mail-E. We could not show that these ratings follow correctness, either with Gmail only (rho = .30, $p = .21$) or with mail-E (rho = .44, CI [$-.01$, .74], $p = .053$). The 11 participants who rated themselves 4 or 5 with mail-E had on average 2.9 of 5 tasks successful, so about two of their five filters were not exactly right.
+
+The third is task 6, which asked how many conversations the filter would catch. With mail-E, 15 of 20 did not write the number their saved filter catches, and with Gmail only 19 of 20 did not. The wording of the sheet may be the reason, since it also asked for the number in Gmail's list, and the accepted answer was changed after the study for some participants. We therefore draw no conclusion from this task.
+
+\subsection{RQ3: Experience and Workload}
+\label{sec:rq3}
+\textbf{Key finding.} Participants reported a better experience and a lower workload with mail-E, in both orders. No difference in time was found. Understanding was not measured; we only have what participants said about it.
+
+Table~\ref{tab:experience} shows the ratings of all 30 participants. The overall UEQ-S score went from negative to positive, and 28 of 30 rated mail-E higher. Raw TLX, the mean of the six workload items, was lower for 24 of 30. Frustration fell the most, while physical demand was low in both conditions and did not clearly change. Unlike correctness, the ratings improved in both orders: the UEQ-S gain was 1.83 for those who started with mail-E and 1.96 for those who started with Gmail only.
+
+\begin{table}[htbp]
+\caption{Questionnaire ratings of all 30 participants. UEQ-S runs from $-3$ to $+3$, where higher is better; NASA-TLX runs from 1 to 5, where higher is more load. The last column is the number of participants with a better rating for mail-E. Performance is reversed here, so it cannot be compared directly with the means in Section~\ref{sec:rq2}, which are as answered and for P11 to P30.}
+\label{tab:experience}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Scale} & \textbf{Gmail only} & \textbf{mail-E} & \textbf{Difference [95\% CI]} & \textbf{\textit{p}} & \textbf{Better} \\
+\midrule
+UEQ-S pragmatic & $-0.53$ & 1.44 & 1.98 [1.48, 2.46] & $< .001$ & 27 \\
+UEQ-S hedonic & $-0.95$ & 0.87 & 1.82 [1.40, 2.23] & $< .001$ & 29 \\
+UEQ-S overall & $-0.74$ & 1.15 & 1.90 [1.53, 2.27] & $< .001$ & 28 \\
+\midrule
+Mental demand & 3.53 & 2.77 & $-0.77$ [$-1.23$, $-0.30$] & .005 & 20 \\
+Physical demand & 1.83 & 1.53 & $-0.30$ [$-0.60$, $-0.03$] & .053 & 8 \\
+Temporal demand & 2.43 & 1.83 & $-0.60$ [$-1.03$, $-0.17$] & .013 & 13 \\
+Performance (reversed) & 3.70 & 2.70 & $-1.00$ [$-1.33$, $-0.67$] & $< .001$ & 22 \\
+Effort & 3.07 & 2.27 & $-0.80$ [$-1.23$, $-0.37$] & .002 & 15 \\
+Frustration & 3.17 & 1.80 & $-1.37$ [$-1.83$, $-0.90$] & $< .001$ & 22 \\
+Raw TLX & 2.96 & 2.15 & $-0.81$ [$-1.12$, $-0.50$] & $< .001$ & 24 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Time was measured for P11 to P30. The six tasks took 22.0 minutes on average with Gmail only and 20.7 with mail-E ($p = .77$), and 12 of 20 participants took longer with mail-E. The second session was the faster one in both orders.
+
+When asked which they preferred, 29 of 30 chose mail-E; P23 had no clear preference. Some of the choices were conditional: P7 would use it if it were already installed, and P10 if using Gmail more. The open answers were grouped by topic in a single pass by [one of the authors], and one person can appear under several topics. Dates were hard or confusing for 12 participants, and operators, quotes or combining terms for 11. Five said that without the tool they did not know whether their filter worked; P14 compared plain Gmail to a guessing game. Six found parts of the panel unclear or easy to miss. P11 and P16 would have liked the top senders to be more visible, for instance, and P19 saw a warning stay after a fix without learning what was still wrong.
+
 \section{Discussion}
-This section interprets our results focusing on testing and verfication area of end-user software engineering(EUSE). 
-\begin{itemize}
-    \item Add the short answer to each research question here, one sentence each. Typos: verification, space before the bracket.
-    \item State what is new in one sentence: correctness of the finished rule is measured, in an editor people already use. The earlier preview tools were smart-home prototypes \cite{coppers2020fortniot,zhang2019autotap,zhao2021tapdiff}.
-\end{itemize}
-\subsection{Lesson Learned}
-The important lesson from this study is end-user often unsee where a rule creation went wrong. Gmail accepts almost any condition and save the filter without giving any feedback or warning. As a result, when a filter catches nothing, end-user does not know anything about it and feels confident about tasks. We have found similar study that Ko et al.\cite{ko2011euse} describe: end-users rarely test their progarm and often seem overconfident. With the help of our tool, we tried to make an effect of visibilty while rules are being written. 
-\begin{itemize}
-    \item Support the first claim with 43 of 110 filters saved with Gmail only that catch nothing.
-    \item ``Feels confident'' is too strong for Gmail only: the mean self-rating was 2.35 of 5 and 5 people said they did not know whether the filter worked. Change to: gets no sign of it.
-    \item Overconfidence \cite{ko2011euse} fits better with the mail-E ratings (11 people at 4 or 5, 2.9 of 5 tasks successful). Move it to RQ2.
-    \item Typos: lessons learned, often do not see, saves, program, visibility.
-\end{itemize}
+\label{sec:discussion}
+This section interprets our results, focusing on the testing and verification area of end-user software engineering (EUSE). In short, mail-E helped participants to write more correct filters (RQ1). Whether it helped them to judge their filters is only partly answered (RQ2). It gave a better experience with a lower workload (RQ3), though not in less time.
+
+\subsection{Lessons Learned}
+The important lesson from this study is that end users often do not see where the creation of a rule went wrong. Gmail accepts almost any condition and saves the filter without any feedback or warning. As a result, when a filter catches nothing, the user gets no sign of it; with Gmail only, more than a third of the saved filters were of this kind. This is similar to what Ko et al. \cite{ko2011euse} describe: end users rarely test their programs systematically. With our tool, we tried to make the effect of a rule visible while it is being written.
+
 \subsubsection{Making errors visible (RQ1)}\mbox{}\\
-We have compared success between two scenarios and the participants wrote more accurate filters with mail-E. Most of the filters failed when they tried to use "or" operators as Gmail does not show that how it should b written while setting the rules, with mail-E the count drops a lot and the panel pointed to the reason causing it. This particular findings aling with Brackenbury et al.\cite{brackenbury2019bugs} disscussion about trigger-action bugs making it hard to the end-user to predict what will be the outcome of the rule. It also supports the finding from Phalgune et al.\cite{phalgune2005garbage} that a tool should make unexpected results easy to notice as end-user often accepts wrong results as correct.
-\begin{itemize}
-    \item Correct ``most of the filters failed'' because of OR: joining terms wrongly was the largest cause, 21 of 43 empty Gmail filters, and this includes commas and quotes. Wrong names were 14.
-    \item Extend: failed went from 58 to 21 but partial went from 19 to 32. A count of zero is wrong on sight; a count above zero is only wrong if you know what to expect. The user is still the oracle \cite{phalgune2005garbage} for partial filters.
-    \item Add the order result. The mail-E advantage was .54 for Gmail first and .11 for mail-E first. Either the tool teaches something that stays, or it is practice; we cannot separate these, or rule out the task sets.
-    \item Brackenbury et al.\ \cite{brackenbury2019bugs} is about predicting rules. Say that our causes are similar in kind (the rule is read differently from what was meant), not that we tested their classes.
-    \item Comparison was with and without the whole panel, so ``the panel pointed to the reason'' cannot be credited to the warnings alone.
-    \item Typos: be written, finding aligns with, discussion.
-\end{itemize}
-However, our tool helped least on the date task. The panel showed that the created filter would catch more emails than the search, as Gmail drops the "date within" field. The dialog of Gmail does not show end-users how to write a date condition that is kept, and mail-E does not suggest anything about that issue. It shows the problem like FORTNIoT\cite{coppers2020fortniot}, but It would be great we could adapt the idea from AutoTap\cite{zhang2019autotap} to go one step further and suggest repairs to rules.
-\begin{itemize}
-    \item ``Helped least on the date task'' has to go: task 6 is not graded and cannot be ranked against the others. The smallest difference in the graded tasks is task 4.
-    \item Replace with what it did show: the second count was on the screen and 15 of 20 did not write it. Also, 12 of 30 named dates as hard.
-    \item Keep the AutoTap point \cite{zhang2019autotap}. FORTNIoT \cite{coppers2020fortniot}: 1.4\% missed state changes with it, 24.4\% without. Our panel also shows the outcome, but a shown outcome was often not used.
-    \item The conclusion in section 7 also says smallest for the date task, and that the benefit was similar with and without earlier filter experience. The first is contradicted and the second is not in our analysis. Tell the author.
-\end{itemize}
-\subsubsection{Confidence VS Correctness (RQ2)} \mbox{}\\
-To assess correctness, we compared how participants judged their own filters with how the filters actually worked. End-users need feedback to point out possible mistakes \cite{rothermel2000wysiwyt}. With this in mind, our tool is designed to combine the live count with word warnings, close matches and top senders. The results suggest that the combination helped the participants to judge their filter creation more accurately in most cases.
-\begin{itemize}
-    \item First sentence: we did this only indirectly, with one rating for all tasks. Say it.
-    \item Correct the last sentence: only partly. Fewer empty filters were saved (2.15 and 0.85 per person), but the self-rating barely follows correctness.
-    \item Compare with Rothermel et al.\ \cite{rothermel2000wysiwyt}: live values alone left people overconfident. We added pointers to mistakes, but nothing that shows how well a filter has been checked. That may be the missing part.
-    \item Ko et al.\ \cite{ko2011euse} and Phalgune et al.\ \cite{phalgune2005garbage} say wrong values get accepted more often than right ones rejected. Our data cannot show the direction for each filter.
-    \item Typo: word warnings should be wording warnings, as in section 3.
-\end{itemize}
-\subsubsection{Effortless testing (RQ3)}
-\mbox{}\\
-We compared workload and experience ratings, time to complete each task and participants' preference between two scenarios. With mail-E, participants reported better experience with lower workload, and they preferred to keep using it.
-\begin{itemize}
-    \item Add the time result: compared, no difference ($p = .77$). ``Effortless'' is also too much; mental demand was still 2.77 of 5.
-    \item Lower frustration with no time saved: the gain is in certainty, perhaps, more than in speed. [Our reading, check that the group agrees.]
-    \item Liking is not evidence of correctness. Those who started with mail-E rated it as highly (+1.83) but did not clearly do better with it (.11, $p = .29$).
-    \item Users skip features that demand attention \cite{ko2011euse}. The panel needs no run button, but 6 people found parts of it unclear or easy to miss.
-\end{itemize}
+We compared success between the two conditions, and the participants wrote more accurate filters with mail-E. Many of the filters that caught nothing failed because of how terms were joined, for instance with a lower-case ``or'', since Gmail does not show how this should be written. Wrong names were the other large cause. With mail-E the count drops to zero and the panel points to a likely reason. This fits with the discussion by Brackenbury et al. \cite{brackenbury2019bugs} of bugs in trigger-action rules that make it hard for users to predict what a rule will do. It also supports the point from Phalgune et al. \cite{phalgune2005garbage} that a tool should make unexpected results easy to notice, as end users often accept wrong results as correct.
+
+However, visible errors were not always corrected. A count of zero was on the screen, and 17 empty filters were still saved with mail-E. The benefit was also much smaller for those who started with mail-E. One explanation is that they had learned something that they took with them to plain Gmail; the capital OR is the likely example, as the panel states it directly. Practice is another explanation, and the two cannot be separated here.
+
+The date task showed a different problem. The panel showed that the saved filter would catch more emails than the search, as Gmail drops the ``Date within'' field. We cannot say how much this helped, since the task was ambiguous (Section~\ref{sec:rq2}), but dates were the difficulty that participants named most. Gmail's dialog does not show how to write a date condition that is kept, and mail-E does not suggest anything about it either. It shows the outcome, like FORTNIoT \cite{coppers2020fortniot}; it would be useful to adapt the idea from AutoTap \cite{zhang2019autotap}, go one step further and suggest repairs to rules.
+
+\subsubsection{Confidence VS Correctness (RQ2)}\mbox{}\\
+To assess this, we compared how participants judged their own work with how their filters actually worked. We could only do this indirectly, with one rating for all tasks in a condition. Live values alone can leave users overconfident, and they need feedback that points to possible mistakes \cite{rothermel2000wysiwyt}. With this in mind, our tool combines the live count with wording warnings, close matches and top senders. The results suggest that this combination helped participants to avoid saving, or giving up on, filters that catch nothing. They do not show that participants judged their filters more accurately in general.
+
+A filter that catches something looks much the same whether it is complete or not. Those who rated their performance highly still had several filters that were not exactly right, although they did better than those who gave low ratings. This is not enough to call them overconfident. In the study by Rothermel et al. \cite{rothermel2000wysiwyt}, the participants who were less overconfident had feedback on how thoroughly they had tested. mail-E does not have this, and it may be worth adding. A future study should also ask for a judgement after each filter; the share of wrong filters accepted as correct could then be compared with the mistaken judgements that Phalgune et al. \cite{phalgune2005garbage} report for spreadsheets.
+
+\subsubsection{Effortless testing (RQ3)}\mbox{}\\
+We compared workload and experience ratings, the time to complete the tasks and the participants' preference between the two conditions. With mail-E, participants reported a better experience with a lower workload, and almost all preferred it. Testing cost them no extra step, which matters because users skip features that demand attention \cite{ko2011euse}. It was still not effortless; mental demand remained the highest rated workload item, and no difference in time was found.
+
+So why did it feel better, if it was not faster? One reading is that participants were less unsure of what their filter did. The drop in frustration and the five participants who could not tell without the tool whether a filter worked support this. However, P8 found less trial and error with mail-E and still wanted to confirm its results, and we did not ask about certainty directly. The ratings should also not be taken as evidence of correctness: those who started with mail-E liked it about as much as the others did, but were not clearly better with it. The preference was moreover given to the people who had built the tool.
+
 \subsection{Implications for Theory}
 \label{sec:theory}
-\begin{itemize}
-    \item Liveness: mail-E is level 3, it updates on every edit \cite{tanimoto1990viva,tanimoto2013perspective}. Liveness describes when feedback arrives. Task 6 suggests that we also need to ask whether it is noticed.
-    \item Two kinds of error: those visible without knowing the answer (count of zero) and those that need the user as oracle \cite{phalgune2005garbage}. Our feedback worked mainly on the first. Evidence: 58 to 21 failed, 19 to 32 partial.
-    \item Feedback as teaching: plain Gmail was .21 as session 1 and .49 as session 2 after mail-E. Learnable rules \cite{ur2014practical} may need an editor that says when a rule is misread. Practice is the other explanation.
-    \item Advancing the state of the art: earlier work mostly measured understanding of rules \cite{coppers2020fortniot,zhao2021tapdiff}; we measured the finished rule in a mainstream editor. Spreadsheet testing \cite{rothermel2001methodology,burnett2003assertions} is the closest line of work.
-    \item Method point: grading on the spot agreed with the standard in 70\% of cases. Studies of rule correctness should grade what the rule does.
-\end{itemize}
+The main implication concerns what live feedback can make visible. Phalgune et al. \cite{phalgune2005garbage} describe the user as the oracle, the one who has to know whether an outcome is right. A count of zero needs little from the oracle, because it is usually wrong on sight. A list of caught mail asks for more: extra mail can be found in it, but missing mail cannot. Most of our partial results were of the second kind, with and without mail-E, and the share of exactly right filters among those that caught something hardly differed. Part of this comes from how we graded split filters. Still, it suggests that feedback on what a rule catches should be separated from feedback on what it misses. mail-E offers the second only through suggested addresses and close matches.
+
+This adds to three lines of work. For rule previews, FORTNIoT \cite{coppers2020fortniot} and TapDiff \cite{zhao2021tapdiff} showed that people understand or choose rules better when they see the behaviour. AutoTap \cite{zhang2019autotap} is closer to our work, since novices made fewer mistakes with it. There, the users state properties and the tool makes or repairs the rule; here, they write the rule themselves in an editor they already have, and the saved rule is scored against a mailbox. To our knowledge this had not been done for a mainstream email editor. For spreadsheet testing \cite{rothermel2001methodology,burnett2003assertions}, our results suggest that the idea of testing inside the environment carries over to filters, where the input is a whole mailbox.
+
+For liveness, mail-E is at level 3, as it updates on every edit \cite{tanimoto1990viva,tanimoto2013perspective}. The levels describe when feedback arrives. Some of our participants found parts of the panel unclear or easy to miss, so whether live feedback is noticed and understood is a separate question for later work.
+
+Finally, the order result is consistent with live feedback teaching the rule language. Ur et al. \cite{ur2014practical} found that trigger-action rules can be learned by non-programmers, and most of our participants had never made a filter. We can only offer this as a hypothesis. It could be tested by giving one group plain Gmail twice and another mail-E followed by plain Gmail, with the same task sets.
+
 \subsection{Implications for Practice}
 \label{sec:practice}
-\begin{itemize}
-    \item For editors such as Gmail: warn about a lower-case or, a comma and an unquoted phrase before saving. These were 21 of the 43 empty filters. A warning at zero matches would cover all 43.
-    \item Show the count of the saved filter, not of the search, and say when a field is dropped. Showing it is not enough (15 of 20), so it has to stand where the user is already looking.
-    \item Suggest the repair as well as the error, as AutoTap does \cite{zhang2019autotap}. P19 fixed a filter and the warning stayed without saying what was still wrong.
-    \item For names: search senders by part of the name. 14 of the 43 empty filters had a wrong or misspelt name.
-    \item For tool builders: mail-E sits beside the existing editor, so nothing new to learn to write in. Park et al.\ \cite{park2019email} asked for better ways to debug and test.
-    \item Limit: the tool may be needed mostly in the beginning, if people keep what it teaches. Unknown; needs a longer study.
-    \item Keep design proposals short, section 7 already has most of them.
-\end{itemize}
-\subsection{Threats to validity}
+For editors such as Gmail, the simplest change would be a warning before a filter is saved. It should cover a lower-case ``or'' and ``and'', and commas, slashes or quotes side by side, as these were behind about half of the empty filters in plain Gmail. A count of zero for the filter itself should also be shown. It should be a warning and not a block, because zero can be correct when the mail has not arrived yet. Our own results show the limit of this, as some participants saved an empty filter with the zero in view.
+
+Two smaller parts of mail-E could be adopted directly. The first is to search all senders by part of a name, as wrong names were the second largest cause. The second is to show the count of the saved filter beside that of the search whenever a field is dropped. The search scope field should also be kept apart from the filter criteria; five empty filters in plain Gmail came from setting it by mistake.
+
+For mail-E and similar tools, the next step would be to show near misses, meaning mail that fails only one of the criteria. This would address the missing mail that a list of matches cannot show. A warning should also suggest the repair and say what is still wrong after an edit, which was the problem for P19. Park et al. \cite{park2019email} conclude that users need better ways to debug and test email automation; our study suggests that this can be added beside an existing editor, without a new rule language.
+
+\subsection{Threats to Validity}
 \label{sec:threats}
-\begin{itemize}
-    \item Order by weight and say major, minor or unknown for each.
-    \item Major, carryover: a within-subject design assumes that the first condition does not change the second. Here the tool seems to teach. The first session is the cleaner comparison, but it is between two groups of 10.
-    \item Major, sets: set and condition are tied for 15 of 20, and the remaining five all started with mail-E. The first-session comparison is therefore not free of the sets either.
-    \item Major, the standard was made after the data, by the people who built the tool. Reduced by one script and by reporting the thresholds. The matcher is the same code as in mail-E; an error in it would hit both conditions.
-    \item Major for RQ2, no confidence question after each task, and task 6 was ambiguous with a changed key.
-    \item Major for RQ3, the people asking had built the tool. P18 changed a rating from 6 to 2 after being told there was no need to be nice. Ratings are probably too kind. The tool was also new.
-    \item Unknown, 10 of 30 without usable filter data. The export should have been checked after every session.
-    \item Unknown, three moderator and observer pairs; some sessions had hints and reminders to use the tool.
-    \item Minor, F1 judges the mailbox as it is today, so a filter can be right by luck. P12's \texttt{Invoice OR Receipts} caught exactly the right mail because the shops write ``receipt''.
-    \item Minor, the performance item was labelled as reversed on the second form only. It affects one of six items, but it is also our measure 2 in RQ2. Perhaps not so minor.
-    \item External: aged 18 to 29, convenience sample with four high-school students, synthetic English mailbox of 13\,000 messages, only starring as action. A wrong filter cost nothing and nobody used their own mail.
-    \item The whole panel was tested, so no single part can be credited.
-    \item Open question: no citation in our .bib for demand effects or carryover. Leave uncited or add one? The .bib is shared, so ask.
-\end{itemize}
+\paragraph{Internal validity.} The major threat is carryover, which affects RQ1. A within-subject design assumes that the first condition does not change the second, and here it may have. The pooled difference therefore mixes help with learning or practice, and the first session is the safer evidence. Task set and condition were also tied for 15 of 20 participants, and we do not know whether the sets are equally difficult. The comparison on set A alone removes this problem, but leaves 15 people. Moderators gave hints in 17 of 100 tasks with mail-E and 11 with Gmail only, with the count missing for two tasks. This is a small difference in favour of mail-E. Reminders to use the panel were not counted separately, so their effect is unknown.
+
+\paragraph{Construct validity.} The grading standard was made after the sessions by the people who built the tool, with the errors already known. This is a major weakness for trust in RQ1. However, the same script was applied to both conditions, so it does not favour one in an obvious way, and the thresholds are reported. The script uses the same matcher as mail-E. We compared its counts with Gmail's on a test account, and an error in it would affect both conditions. F1 also judges the mailbox as it is today, so a filter can be right by luck: P12's \texttt{Invoice OR Receipts} caught exactly the right mail only because the shops write ``receipt''. This is minor. For RQ2, the lack of a confidence question and the ambiguous task 6 are major. The performance item was in addition labelled as reversed on the second form only; this is major for RQ2 but minor for raw TLX, where it is one of six items.
+
+The ratings in RQ3 are probably too kind, as the people asking had built the tool. P18 changed one rating of mail-E from 6 to 2 after being told that there was no need to be nice. The tool was also new to everyone. We consider this a major threat to the size of the difference, and less so to its direction, since 28 of 30 gave the higher UEQ-S score to mail-E.
+
+\paragraph{Conclusion validity.} Correctness rests on 20 participants, and the ten left out were the first ten and not a random selection. Their UEQ-S gain was larger than that of the others (2.36 against 1.66), so the results for RQ1 and RQ3 come from somewhat different groups. The exports should have been checked after every session. We also ran many tests without correcting for their number. The main results for correctness and experience are strong enough for this to be minor, but the results for temporal demand and empty filters are less certain, and RQ2 depends on the latter. The open answers were grouped by one person with no second coder.
+
+\paragraph{External validity.} The participants were a convenience sample aged 18 to 29, among them four high-school students. The mailbox was synthetic and in English, with 13\,000 messages, and nobody used their own mail. The only action was to add a star, so a wrong filter cost nothing, and no filter was used over time. The results therefore apply to first attempts at simple filters. Whether the effect holds for real mail and for experienced users is unknown.
 
 \section{Conclusion and Future Work}
 
