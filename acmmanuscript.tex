@@ -385,7 +385,62 @@ One important limitation is that the extension works on a local copy of the mail
 \section{Study Design}
 
 \subsection{Participant Recruitment}
+The choice of participants is one of the most important steps in the study, as the people that are
+selected dictate, shape or skew our results. Therefore, beforehand we had to define a set of criteria that
+all our participants had to meet in order for them to be allowed to partake in the experiment.\\
+Technically, anyone that owns a gmail account could be a participant. However, we decided that if a
+specific target group is not chosen, then what collected would be scattered data, which would make it
+harder to draw any conclusive results. That leads to why we choose students as our main target group.
+In everyday life students heavily rely on using their email account for communicating between other
+students, lecturers, group projects and handling hands ins. This makes them an ideal group that could
+benefit most from using mail-e. Another factor for this choice specifically, is that we ourselves are
+students and this target group is what we would have easiest access to and would make recruitment
+realistic within the time and resources given for the project.\\
+The criteria were:\\
+\begin{itemize}
+  \item \textbf{Occupation:}  currently enrolled as a student.
+  \item \textbf{Email usage:} uses email regularly.
+  \item \textbf{Occupation:}currently enrolled as a student.
+  \item \textbf{Digital familiarity:} comfortable using a computer or smartphone, so problems observed would be from Mail-e and not unfamiliarity with technology.
+  \item \textbf{Programming knowledge:} zero or limited programming knowledge to ensure the tool is
+usable for everyone.
+  \item \textbf{No prior exposure:} hasn’t used or seen Mail-e before, to avoid bias.
+\end{itemize}
+\\
+Generally, how participants were recruited was through our network. That meant reaching out and
+asking friends if they wanted to participate in the experiment and if they knew anybody that fitted the
+defined criteria if they wanted to partake. This approach was quick and convenient and allowed us to
+collect the allotted 30 participants which was required in a timely manner.\\
+Although, this approach was sufficient in recruiting enough participants for the experiment. We had
+other approaches that were deliberated on, such as having a stand at a known student frequented
+walkway where we would actively recruit students for our experiment.
 \subsection{Experimental Setup}
+To ensure that all data gathered during the experiment was reliable and accurate, it was essential that
+all participants were doing the experiment under the same conditions. That meant we had to define the
+criteria for a fixed setup that would eliminate any outside disturbances and would allow us to
+efficiently observe any problems that were objective only about mail-e\\
+\textbf{Setup and equipment}\\
+\begin{itemize}
+  \item \textbf{schedule room:}  to avoid noise and interruptions
+  \item \textbf{Laptop:} has Gmail open and the Mail-e extension installed.
+  \item \textbf{Recording software:}  to capture what the participant does.
+  \item \textbf{Phone:} to audio record the session for later transcription.
+  \item \textbf{Printed out tasks:}  for the participant, so they could reference at any time what to do and so
+that everyone got the same instructions.
+  \item \textbf{Consent form:}  consent form on what data is being collected.
+\end{itemize}
+Before conducting any actual experiments we did two pilots where we learned what to change and
+resources to add for the setup to ensure that we could have the best testing environment for our
+participants.\\
+\textbf{Roles during the test}
+During every experiment two group members were present at all times which served two different
+roles one as a moderator and the other as an observer.\\
+The moderator tasks would include explaining the test and what would be recorded. They would also
+serve as a hub for any question which the participant might have about the tasks and fixed technical
+problems, but did not help solve any of the tasks, as that would affect our evaluation of Mail-e.\\
+The observer would always be taking notes throughout the experiment without interacting with the
+participant. The notes covered what the audio and screen recording could not capture, such as
+hesitations, mistakes and reactions.
 \subsection{Experimental Procedure}
 
 \subsubsection{Introductory for participants}\mbox{}\\
@@ -607,12 +662,15 @@ The ratings in RQ3 are probably too kind, as the people asking had built the too
 
 \section{Conclusion and Future Work}
 
-Our aim was to support end users in testing and verifying the email filters they write, without asking them to learn a new tool. mail-E does this by adding live feedback \cite{tanimoto1990viva} to Gmail's own filter dialog: while the user types, it shows what the filter will catch, who sends that mail, which addresses match, likely typos, and wording that Gmail reads differently from how people do. The objective was met. With mail-E, participants wrote clearly more correct filters, mostly because far fewer of their attempts ended without a filter that caught the intended mail, and they did so in a similar amount of time, with lower workload and a better experience. Almost all of them preferred to keep using it. The benefit was similar for participants who had never made a filter and for those who had made one or two, which were nearly all of our participants, and it was smallest for the date task. These findings come from a controlled study on a test mailbox with simple tasks.
+Our aim was to support end users in testing and verifying the email filters they write, without asking them to learn a new tool. mail-E does this by adding live feedback \cite{tanimoto1990viva} to Gmail's own filter dialog: while the user types, it shows what the filter will catch, who sends that mail, which addresses match, likely typos, and wording that Gmail reads differently from how people do. We evaluated it in a controlled within-subject study with simple tasks on a test mailbox.
 
-Most of the future work concerns the tool itself, and much of it comes from what participants asked for. The clearest request was more guidance on how filters work and what they can do. Several participants did not know that Gmail needs a capital \texttt{OR}, quotes around phrases, or which fields a filter can use, and one received the same warning again after fixing her filter without being told what was still wrong. mail-E should therefore explain each warning in terms of the user's own filter, propose the change that fixes it, and offer a short in-panel guide with examples of what a filter can and cannot do, for instance that it only acts on new mail. Several participants also asked for a chat or assistant to which they could describe the filter they want; a language model could draft the criteria, with the live preview acting as the check on the draft.
+The results support this aim, with some limits. Participants wrote more correct filters with mail-E (RQ1): the share of successful tasks rose from 23\% to 47\%, and the share of failed tasks fell from 58\% to 21\%. The gain was mainly that more participants reached a filter that caught at least some of the right mail; more than half of the tasks with mail-E still did not end in a filter that was exactly right. The benefit also depended on the order of the conditions. It was clear for participants who started with plain Gmail, and when only the first sessions are compared, but we found no clear difference for those who started with mail-E. They may have carried what they learned over to plain Gmail, but practice could also explain this. Whether live feedback helps people judge their own filters (RQ2) is only partly answered: participants saved fewer filters that catch nothing, but we did not ask how confident they were in each filter. Participants reported a better experience and a lower workload with mail-E, and 29 of 30 preferred it, while we found no difference in time (RQ3).
 
-A good amount of participants were confused by the date fields, therefore mail-E should offer a month or range picker that writes date criteria Gmail keeps in a saved filter, and its matcher should evaluate those criteria. 
-Finally, participants also asked for the most useful information to stand out more: top senders higher up and more visible, a clearer meaning for a count of zero, and the matched words highlighted in the listed emails.
+Live feedback beside an existing editor can therefore help people avoid filters that catch nothing. Showing what a filter misses remains the harder problem: 21 of the 32 partially successful tasks with mail-E only missed mail.
+
+Some of the future work concerns the tool. mail-E should show near misses, such as mail that fits all criteria but one, so that users can see what a filter leaves out. It should explain each warning in terms of the user's own filter, say what is still wrong after an edit, and offer to make the fix. One participant saw the same warning again after fixing a filter, without being told why. A short in-panel guide with examples of what a filter can and cannot do would also help, since several participants did not know that Gmail needs a capital \texttt{OR} or quotes around phrases. Dates were hard or confusing for 12 participants, and Gmail drops the ``Date within'' field when a filter is saved. mail-E should therefore help users write a date condition that Gmail keeps, for instance with a month or range picker, and its matcher should evaluate that condition. The most useful information should also stand out more, such as the top senders, the matched words in the listed emails, and the meaning of a count of zero. Two participants asked for a chat or a similar assistant; a language model could draft the criteria from a description, with the live preview as the check on the draft.
+
+Other work concerns the evaluation. A new study should ask for a confidence judgement after each filter, so that RQ2 can be answered directly. Comparing a group that uses plain Gmail twice with a group that uses mail-E first and plain Gmail second, on the same task sets, would show whether live feedback teaches people to write rules or whether practice explains the order effect. We compared Gmail with and without the whole panel, so the contribution of each view should also be tested separately. Finally, mail-E should be studied over a longer time, with people's own mail and with experienced users, where a wrong filter has real consequences.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{sample-base}
