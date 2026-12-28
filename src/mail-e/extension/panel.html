@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mail-E — live filter</title>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="head">
+    <h1 class="brand">
+      <!-- the mark: Gmail's Compose tint, an envelope in its ink, and a live dot in the accent -->
+      <svg class="brand-mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="mark-fill" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" style="stop-color: var(--compose)"/>
+            <stop offset="1" style="stop-color: color-mix(in srgb, var(--compose) 70%, var(--accent))"/>
+          </linearGradient>
+        </defs>
+        <rect x="1" y="1" width="22" height="22" rx="7" fill="url(#mark-fill)"/>
+        <rect x="5.5" y="8" width="13" height="9.5" rx="2" fill="none" stroke="var(--compose-ink)" stroke-width="1.5"/>
+        <path d="M5.5 9.5 12 13.5l6.5-4" fill="none" stroke="var(--compose-ink)" stroke-width="1.5" stroke-linejoin="round"/>
+        <circle cx="20" cy="4" r="3.25" fill="var(--accent)" stroke="var(--bg)" stroke-width="1.5"/>
+      </svg>
+      <span class="word">mail<span class="e">-E</span></span>
+      <button type="button" class="unlink" id="details-toggle" hidden aria-pressed="false" title="Show every block at every step, instead of what the current step needs">all details</button>
+    </h1>
+    <p class="dump" id="dump" hidden></p>
+  </header>
+
+  <!-- where the user is on the way to a filter, and what to do next (panel.js renderSteps) -->
+  <nav class="steps" id="steps" aria-label="Where you are" hidden></nav>
+
+  <!-- the filter being previewed, in Gmail's notation, and where it comes from -->
+  <div class="mirror" id="mirror"></div>
+
+  <!-- Gmail's search-options dialog, all nine rows, in Gmail's own order (probed
+       2026-09-24, pl-PL). NEVER SHOWN: the interface for writing the filter is Gmail's own
+       dialog, which content.js mirrors into these controls; the panel only reads them back.
+       They stay as the mirror's state (and as the list of what Gmail can filter on). -->
+  <form class="form" id="filter" autocomplete="off" hidden>
+    <div class="row">
+      <label for="f-from">From</label>
+      <input type="text" id="f-from" placeholder="name or address">
+    </div>
+    <div class="row">
+      <label for="f-to">To</label>
+      <input type="text" id="f-to" placeholder="name or address">
+    </div>
+    <div class="row">
+      <label for="f-subject">Subject</label>
+      <input type="text" id="f-subject">
+    </div>
+    <div class="row">
+      <label for="f-hasWords">Has the words</label>
+      <input type="text" id="f-hasWords" placeholder="invoice OR faktura">
+    </div>
+    <div class="row">
+      <label for="f-doesntHave">Doesn't have</label>
+      <input type="text" id="f-doesntHave">
+    </div>
+    <div class="row size">
+      <label for="f-size">Size</label>
+      <span class="size-cell">
+        <select id="f-sizeOp" aria-label="Size comparison">
+          <option value="larger">greater than</option>
+          <option value="smaller">less than</option>
+        </select>
+        <input type="number" id="f-size" min="0" step="1" inputmode="numeric">
+        <select id="f-sizeUnit" aria-label="Size unit">
+          <option value="1048576">MB</option>
+          <option value="1024">KB</option>
+          <option value="1">Bytes</option>
+        </select>
+      </span>
+    </div>
+    <!-- Rows 7 and 8 are Gmail's *search* options: its Create filter drops both, so they
+         narrow the count here while the summary also says what the filter alone would catch. -->
+    <div class="row size">
+      <label for="f-dateWithin">Date within <span class="tag" title="Gmail keeps neither Date nor Search in a filter — it drops them when you click Create filter">search only</span></label>
+      <span class="size-cell">
+        <select id="f-dateWithin" aria-label="Date range">
+          <option value="1">1 day</option>
+          <option value="3">3 days</option>
+          <option value="7">1 week</option>
+          <option value="14">2 weeks</option>
+          <option value="30">1 month</option>
+          <option value="60">2 months</option>
+          <option value="180">6 months</option>
+          <option value="365">1 year</option>
+        </select>
+        <input type="date" id="f-date" aria-label="Date">
+      </span>
+    </div>
+    <div class="row size">
+      <label for="f-searchIn">Search <span class="tag" title="Gmail keeps neither Date nor Search in a filter — it drops them when you click Create filter">search only</span></label>
+      <span class="size-cell">
+        <select id="f-searchIn">
+          <option value="all">All Mail</option>
+          <option value="inbox">Inbox</option>
+          <option value="starred">Starred</option>
+          <option value="sent">Sent Mail</option>
+          <option value="drafts">Drafts</option>
+          <option value="chats">Chats</option>
+          <option value="spam">Spam</option>
+          <option value="trash">Trash</option>
+          <option value="anywhere">Mail &amp; Spam &amp; Trash</option>
+          <option value="read">Read Mail</option>
+          <option value="unread">Unread Mail</option>
+          <option value="social">Social</option>
+          <option value="promotions">Promotions</option>
+          <option value="updates">Updates</option>
+          <option value="forums">Forums</option>
+          <optgroup label="Labels" id="f-searchLabels"></optgroup>
+        </select>
+      </span>
+    </div>
+    <div class="row check">
+      <span class="label-cell" aria-hidden="true"></span>
+      <span class="check-cell">
+        <input type="checkbox" id="f-hasAttachment">
+        <label for="f-hasAttachment">Has attachment</label>
+      </span>
+    </div>
+  </form>
+
+  <section class="out" id="out"></section>
+
+</div>
+<script src="panel.js"></script>
+</body>
+</html>
