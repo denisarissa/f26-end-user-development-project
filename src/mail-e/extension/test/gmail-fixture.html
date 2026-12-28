@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Gmail filter dialog — fixture for content.js</title>
+<!--
+  A stand-in for Gmail's search-options / "Create filter" dialog, copied from a probe of the
+  real DOM (probe-gmail.js, pl-PL, 2026-09-24): same classes, same labels, same hash on
+  "Utwórz filtr". content.js runs here against a stub chrome.runtime that logs every message.
+
+  Run:  chrome --headless --disable-gpu --virtual-time-budget=8000 --dump-dom \
+          "file:///…/extension/test/gmail-fixture.html?auto=1" | grep -A30 'id="verdict"'
+  Every line under #verdict must start with PASS.
+-->
+<style>
+  /* Gmail's light theme, as far as content.js samples it: page, the list card and its
+     rounding, ink, the search box, Compose — each a surface with a colour and a radius */
+  body { font: 14px system-ui; margin: 20px; background: #f6f8fc; color: #1f1f1f; }
+  .main { background: #fff; border-radius: 16px; }
+  [gh="cm"] { display: inline-block; padding: 4px 10px; background: #c2e7ff; color: #001d35; border-radius: 16px; }
+  .pill { display: inline-block; padding: 4px 12px; background: #eaf1fb; border-radius: 24px; }
+  .hidden { display: none; }
+  .w-Nw { margin: 4px 0; } label { display: inline-block; width: 160px; }
+  pre { border: 1px solid #ddd; padding: 8px; font-size: 12px; white-space: pre-wrap; } /* no fill: the log grows, and it is not a surface */
+</style>
+<script>
+  // Stub of the extension runtime, installed before content.js so it believes it is one.
+  // Inside mirror-harness.html the parent's bus is wired in alongside, so the same fixture
+  // drives the real panel; standalone there is no bus and this stays a logging stub.
+  window.__sent = [];
+  const __bus = (() => { try { return window.parent !== window && window.parent.__mailEBus; } catch { return null; } })();
+  const __wire = __bus ? __bus.chromeFor(window) : null;
+  window.chrome = {
+    runtime: {
+      id: 'fixture',
+      sendMessage: (m) => { window.__sent.push(m); log(m); return __wire ? __wire.runtime.sendMessage(m) : Promise.resolve(); },
+      onMessage: { addListener: (fn) => { window.__onMessage = fn; if (__wire) __wire.runtime.onMessage.addListener(fn); } },
+    },
+  };
+  function log(m) {
+    const pre = document.getElementById('log');
+    if (pre) pre.textContent += JSON.stringify(m) + '\n';
+  }
+</script>
+</head>
+<body>
+
+<h1>Gmail — opcje wyszukiwania (replika)</h1>
+<div gh="cm">Utwórz wiadomość</div>
+<form role="search"><div class="pill"><input type="text" aria-label="Szukaj w poczcie"></div></form>
+
+<div role="main" class="main">
+<div class="ZF-Av"><div class="SK ZF-zT"><div class="ZZ" id="dialog">
+
+  <div id="criteria">
+    <div class="w-Nw boo"><span class="w-Pv"><label for="f-from">Od</label><input id="f-from" type="text" class="ZH nr aQa"></span></div>
+    <div class="w-Nw boo"><span class="w-Pv"><label for="f-to">Do</label><input id="f-to" type="text" class="ZH nr aQf"></span></div>
+    <div class="w-Nw boo"><span class="w-Pv"><label for="f-subj">Temat</label><input id="f-subj" type="text" class="ZH nr aQd"></span></div>
+    <div class="w-Nw boo"><span class="w-Pv"><label for="f-has">Zawiera słowa</label><input id="f-has" type="text" class="ZH nr aQb"></span></div>
+    <div class="w-Nw boo"><span class="w-Pv"><label for="f-hasnot">Nie zawiera</label><input id="f-hasnot" type="text" class="ZH nr aP9"></span></div>
+    <div class="w-Nw boo">
+      <div class="aQi"><div role="listbox" aria-label="Ustawienia rozmiaru" class="T-axO T-I">większy niż</div></div>
+      <div class="aQh"><input id="f-size" type="text" class="nr" aria-label="Wartość rozmiaru"></div>
+      <div class="aQj"><div role="listbox" aria-label="Jednostka rozmiaru" class="T-axO T-I">MB</div></div>
+    </div>
+    <div class="w-Nw boo"><div class="aab aP8"><div role="listbox" aria-label="Zakres dat" class="T-axO T-I" id="f-dateWithin">1 dzień</div></div><div class="Zz aP7"><div class="bs5"><input id="f-date" type="text" class="nr" aria-label="Data"></div></div></div>
+    <div class="w-Nw ZI"><span class="aQc">Wyszukaj w</span><div role="listbox" aria-label="Wszystkie" class="T-axO T-I" id="f-searchIn">Wszystkie</div></div>
+    <div class="w-Nw boo"><span class="w-Pv ZG"><label for="f-att">Zawiera załącznik</label><input id="f-att" type="checkbox" class="bs1" value="on"></span></div>
+    <div class="w-Nw boo"><span><div class="bzc-Uw-LV-Zr">
+      <button type="submit" aria-label="Przeszukaj pocztę" class="UywwFc-I">Szukaj</button>
+      <button type="submit" aria-label="Utwórz filtr" class="mUIrbf-I" id="create">Utwórz filtr</button>
+    </div></span></div>
+  </div>
+
+  <div id="actions" class="btl lY hidden">
+    <div class="lZ"><label>Pomiń folder Odebrane (Archiwizuj)<input type="checkbox" class="btj" id="a-archive"></label></div>
+    <div class="lZ"><label>Oznacz jako przeczytane<input type="checkbox" class="btj" id="a-read"></label></div>
+    <div class="lZ"><label>Oznacz gwiazdką<input type="checkbox" class="btj" id="a-star"></label></div>
+    <div class="lZ"><label>Zastosuj etykietę:<input type="checkbox" class="btj" id="a-label"></label><div role="listbox" class="T-axO T-I">Faktury</div></div>
+    <div class="lZ TGq7Ze"><span class="Z0"><label>Przekaż dalej<input type="checkbox" class="btj" id="a-fwd"></label></span></div>
+    <div class="lZ"><label>Usuń<input type="checkbox" class="btj" id="a-trash"></label></div>
+    <div class="lZ"><label>Nigdy nie wysyłaj do spamu<input type="checkbox" class="btj"></label></div>
+    <div class="lZ"><label>Zawsze oznaczaj jako ważne<input type="checkbox" class="btj"></label></div>
+    <div class="lZ"><label>Nigdy nie oznaczaj jako ważne<input type="checkbox" class="btj"></label></div>
+    <div class="lZ"><label>Przypisz kategorię:<input type="checkbox" class="btj" id="a-cat"></label><div role="listbox" class="T-axO T-I">Oferty</div></div>
+    <div class="btl ZQ"><label>Zastosuj filtr także do 12 pasujących wątków<input type="checkbox" class="btj" id="a-retro"></label></div>
+    <div class="btl bti"><div class="bzc-Uw-LV-Zr"><button type="submit" aria-label="Utwórz filtr" class="UywwFc-I">Utwórz filtr</button></div></div>
+  </div>
+
+</div></div></div>
+
+<p><button id="close">Zamknij dialog (× w Gmailu)</button></p>
+</div>
+
+<h2>Messages content.js sent</h2>
+<pre id="log"></pre>
+<h2>Verdict</h2>
+<pre id="verdict"></pre>
+
+<script src="../content.js"></script>
+<script>
+  // Gmail's behaviour, reduced to what content.js depends on.
+  const $ = (id) => document.getElementById(id);
+  const val = (id) => $(id).value;
+  $('create').addEventListener('click', (e) => {
+    e.preventDefault();
+    const q = new URLSearchParams();
+    if (val('f-from')) q.set('from', val('f-from'));
+    if (val('f-to')) q.set('to', val('f-to'));
+    if (val('f-subj')) q.set('subject', val('f-subj'));   // the key Gmail really writes (probe 2026-09-24)
+    if (val('f-has')) q.set('has', val('f-has'));
+    if (val('f-hasnot')) q.set('hasnot', val('f-hasnot'));
+    if ($('f-att').checked) q.set('hasAtt', 'true');
+    if (val('f-size')) q.set('size', val('f-size'));
+    // Gmail writes these two whatever the size box says — they are the listboxes' defaults.
+    q.set('sizeoperator', 's_sl'); q.set('sizeunit', 's_smb');
+    location.hash = '#create-filter/' + q.toString();
+    $('criteria').classList.add('hidden');
+    $('actions').classList.remove('hidden');
+  });
+  $('close').addEventListener('click', () => document.querySelector('.ZF-Av').classList.add('hidden'));
+
+  // ---- automated scenario: ?auto=1 -------------------------------------------------
+  const type = (id, text) => { const el = $(id); el.value = text; el.dispatchEvent(new Event('input', { bubbles: true })); };
+  const tick = (id) => { const el = $(id); el.checked = true; el.dispatchEvent(new Event('change', { bubbles: true })); };
+  // A Gmail listbox is a div whose text (and, for "search in", aria-label) becomes the chosen
+  // option; the choice itself is a click.
+  const choose = (id, text) => { const el = $(id); el.textContent = text; if (id === 'f-searchIn') el.setAttribute('aria-label', text); el.click(); };
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const last = () => window.__sent[window.__sent.length - 1] || {};
+  const results = [];
+  const check = (name, ok, got) => results.push(`${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : ' — got ' + JSON.stringify(got)}`);
+
+  async function scenario() {
+    await wait(400);
+    check('dialog seen as open on load', last().open === true && last().screen === 'criteria', last());
+    const t = last().theme || {};
+    check('the theme is read off the page: list paper, ink, font, Compose colour',
+      t.paper === 'rgb(255, 255, 255)' && t.ink === 'rgb(31, 31, 31)' && t.accent === 'rgb(194, 231, 255)'
+      && /system-ui/.test(t.font || ''), t);
+    check('…and the surfaces: the page behind the card, the card\'s radius, the search box, Compose\'s text and radius',
+      t.page === 'rgb(246, 248, 252)' && t.radius === '16px' && t.search === 'rgb(234, 241, 251)' && t.searchRadius === '24px'
+      && t.accentInk === 'rgb(0, 29, 53)' && t.accentRadius === '16px', t);
+    // A theme switch in Gmail is a restyle of the same DOM: the next snapshot carries it.
+    const main = document.querySelector('[role="main"]');
+    const theme = (page, paper, ink) => { document.body.style.background = page; document.body.style.color = ink; main.style.background = paper; document.body.click(); };
+    theme('#111', '#1f1f1f', '#e3e3e3'); await wait(300);
+    check('a dark theme reaches the next snapshot', last().theme.paper === 'rgb(31, 31, 31)' && last().theme.ink === 'rgb(227, 227, 227)', last().theme);
+    theme('#f6f8fc', '#fff', '#1f1f1f'); await wait(300);
+
+    type('f-from', 'allegro'); await wait(300);
+    check('typing in Od arrives as match.from', last().match && last().match.from === 'allegro', last().match);
+
+    type('f-has', 'faktura'); tick('f-att'); await wait(300);
+    const m = last().match || {};
+    check('all criteria fields mirrored', m.from === 'allegro' && m.hasWords === 'faktura' && m.hasAttachment === true
+      && m.to === '' && m.subject === '' && m.doesntHave === '', m);
+    check('an empty size box is not a criterion', Object.keys(m).sort().join() === 'doesntHave,from,hasAttachment,hasWords,subject,to', Object.keys(m));
+
+    // The size row: "większy niż" + 5 + "MB" — the value input is the only one of the three
+    // content.js can type into, the listboxes are read as text.
+    type('f-size', '5'); await wait(300);
+    check('size row read as one criterion', JSON.stringify((last().match || {}).size) === '{"op":"larger","bytes":5242880}', (last().match || {}).size);
+    check('the date row is still not mistaken for a criterion',
+      Object.keys(last().match || {}).sort().join() === 'doesntHave,from,hasAttachment,hasWords,size,subject,to', Object.keys(last().match || {}));
+
+    // The two search-only rows: a date with the listbox's default "1 dzień", then "Odebrane".
+    type('f-date', '31.02.2026'); await wait(300);
+    check('an impossible date is not a criterion', !('dateWithin' in (last().match || {})), last().match);
+    type('f-date', '2026-09-20'); await wait(300);
+    check('a typed date arrives as match.dateWithin with the listbox\'s days',
+      JSON.stringify((last().match || {}).dateWithin) === '{"days":1,"date":"2026-09-20"}', (last().match || {}).dateWithin);
+    choose('f-dateWithin', '2 tygodnie'); await wait(300);
+    check('"2 tygodnie" is 14 days', ((last().match || {}).dateWithin || {}).days === 14, (last().match || {}).dateWithin);
+    choose('f-dateWithin', '1 tydzień'); await wait(300);   // "tydzień" ends in "dzień": week must win
+    check('"1 tydzień" is 7 days, not 1', ((last().match || {}).dateWithin || {}).days === 7, (last().match || {}).dateWithin);
+    choose('f-dateWithin', '1 miesiąc'); await wait(300);   // Gmail counts months on the calendar, not as 30 days
+    check('"1 miesiąc" is one calendar month, not days',
+      JSON.stringify((last().match || {}).dateWithin) === '{"months":1,"date":"2026-09-20"}', (last().match || {}).dateWithin);
+    choose('f-dateWithin', '1 rok'); await wait(300);
+    check('"1 rok" is 12 months', ((last().match || {}).dateWithin || {}).months === 12, (last().match || {}).dateWithin);
+    type('f-date', '20.09.2026'); await wait(300);
+    check('DD.MM.YYYY reads day first', ((last().match || {}).dateWithin || {}).date === '2026-09-20', (last().match || {}).dateWithin);
+    type('f-date', '20/09/2026'); await wait(300);
+    check('DD/MM/YYYY reads day first under lang="pl"', ((last().match || {}).dateWithin || {}).date === '2026-09-20', (last().match || {}).dateWithin);
+    type('f-date', '2025/11/06'); await wait(300);   // what Gmail's calendar writes into the box
+    check('Gmail\'s own YYYY/MM/DD reads as a date', ((last().match || {}).dateWithin || {}).date === '2025-11-06', (last().match || {}).dateWithin);
+    type('f-date', 'October 31, 2026'); await wait(300);   // a date typed by hand
+    check('a month written out reads as a date', ((last().match || {}).dateWithin || {}).date === '2026-10-31', (last().match || {}).dateWithin);
+    type('f-date', '31 października 2026'); await wait(300);
+    check('a Polish month name reads too', ((last().match || {}).dateWithin || {}).date === '2026-10-31', (last().match || {}).dateWithin);
+    type('f-date', 'October 2026'); await wait(300);
+    check('a month without a day is not a criterion', !('dateWithin' in (last().match || {})), last().match);
+    type('f-date', '2026-09-20'); await wait(300);
+    choose('f-dateWithin', '1 dzień'); await wait(300);
+    choose('f-searchIn', 'Odebrane'); await wait(300);
+    check('"Odebrane" arrives as match.searchIn inbox', (last().match || {}).searchIn === 'inbox'
+      && ((last().match || {}).dateWithin || {}).days === 1, last().match);
+    choose('f-searchIn', 'Faktury'); await wait(300);
+    check('a label name arrives as label:<name>', (last().match || {}).searchIn === 'label:Faktury', (last().match || {}).searchIn);
+    choose('f-searchIn', 'Odebrane'); await wait(300);
+
+    const before = window.__sent.length; await wait(700);
+    check('no message when nothing changed', window.__sent.length === before, window.__sent.length - before);
+
+    $('create').click(); await wait(400);
+    const a = last();
+    check('Utwórz filtr → actions screen from the hash', a.screen === 'actions' && a.source === 'hash'
+      && a.match.from === 'allegro' && a.match.hasWords === 'faktura' && a.match.hasAttachment === true, a);
+    check('the create-filter hash carries the same size', /[?&]?size=5&sizeoperator=s_sl&sizeunit=s_smb/.test(location.hash)
+      && JSON.stringify(a.match.size) === '{"op":"larger","bytes":5242880}', [location.hash, a.match.size]);
+    check('the hash and the actions-screen match carry neither Date nor Search',
+      !/date|within|search|[?&/]in=/i.test(location.hash) && !('dateWithin' in a.match) && !('searchIn' in a.match), [location.hash, a.match]);
+    check('retroactive checkbox read with Gmail\'s count', a.actions && a.actions.retroactive
+      && a.actions.retroactive.checked === false && a.actions.retroactive.count === 12, a.actions);
+
+    tick('a-trash'); tick('a-label'); tick('a-cat'); tick('a-retro'); await wait(300);
+    const b = last().actions || {};
+    check('ticked actions arrive, label carries its listbox text', b.trash === true && b.label === 'Faktury'
+      && b.archive === undefined && b.retroactive.checked === true, b);
+    check('the category arrives as the rules\' code, not the tab name', b.category === 'promotions', b.category);
+
+    // Settings → Filters: the same actions screen with no #create-filter hash, so the
+    // criteria come from the screen we left — minus the two rows Gmail drops from a filter.
+    const filterHash = location.hash;
+    location.hash = '#settings/filters'; await wait(300);
+    const c = last();
+    check('an actions screen with no hash carries neither Date nor Search', c.screen === 'actions' && c.source === 'dom'
+      && c.match.from === 'allegro' && !('dateWithin' in c.match) && !('searchIn' in c.match), c);
+    location.hash = filterHash; await wait(300);
+
+    const req = window.__onMessage && (() => { let out; window.__onMessage({ type: 'mailE:request' }, {}, (r) => { out = r; }); return out; })();
+    check('panel can ask for the current state', req && req.open === true && req.screen === 'actions'
+      && req.theme && req.theme.paper === 'rgb(255, 255, 255)', req);
+
+    $('close').click(); await wait(600);
+    check('closing the dialog reports open:false', last().open === false, last());
+
+    $('verdict').textContent = results.join('\n');
+  }
+  if (new URLSearchParams(location.search).get('auto') === '1') scenario();
+</script>
+</body>
+</html>
