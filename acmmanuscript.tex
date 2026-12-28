@@ -208,7 +208,7 @@ We present mail-E, a Chrome extension that adds a live, read-only test bench bes
 \begin{enumerate}
   \item RQ1- Correctness. How does live feedback help end-users to write more accurate trigger-actions than an editor’s own search?
   \item RQ2- Judging Correctness. How does live feedback help end-users to judge whether their rule creation is accurate?
-  \item RQ3- Experience and Workload. What impact does such feedback have on end-users  understanding and performance during rules writing and testing?
+  \item RQ3- Experience and Workload. How does live feedback affect end-users' experience and workload when writing and testing filters?
 \end{enumerate}
 
 We have studied these research questions in a within-subject study on 30 participants, most without filter creation experience. Each solved six tasks with only Gmail filter dialog and six tasks on Gmail with the extension, mail-E. Participants reported a better user experience and lower workload and they preferred using mail-E as their assistant. Our contribution is a live testing mechanism for end-user rules, an evaluation of correctness, judging correctness, experience and workload.
@@ -263,15 +263,15 @@ mail-E fills this gap with a live test bench beside Gmail's filter dialog. It ev
 
 \section{The Proposed Software Tool}
 \label{sec:tool}
-mail-E is a Chrome extension that opens as a side panel inside the browser and displays information about the filter the user is creating in Gmail. We designed the extension around four goals.
+mail-E is a Chrome extension that opens as a side panel inside the browser and displays information about the filter the user is creating in Gmail. The source code is available on GitHub.\footnote{\url{https://github.com/denisarissa/f26-end-user-development-project/tree/main/src/mail-e}} We designed the extension around four goals.
 
 \subsection{Design goals}
 \label{sec:goals}
 \begin{itemize}
-    \item \textbf{Live feedback.} The mail-E panel is recomputed and refreshed after every change the user makes in Gmail's filter dialog. There is no button to run the calculations.
-    \item \textbf{The filter is written in Gmail.} The panel only mirrors the values of the inputs in Gmail's filter dialog and does not contain inputs of its own.
-    \item \textbf{No side effects.} The extension executes no actions on the user's mailbox. It is fully read-only.
-    \item \textbf{Clear communication.} A possible mistake in a filter is displayed clearly, together with the field it comes from and a suggestion on how to fix it.
+    \item \textbf{Live feedback}
+    \item \textbf{The filter is written in Gmail}
+    \item \textbf{No side effects}
+    \item \textbf{Clear communication}
 \end{itemize}
 
 \subsection{Architecture}
@@ -288,51 +288,42 @@ The architecture of mail-E consists of three components (Figure~\ref{fig:archite
 
 The local copy of the mailbox is a SQLite file in which each row is a message with its sender, recipients, subject, body, labels, conversation id, date, size and attachment flag. The server loads the entire database into memory only once, which results in fast, almost real-time computation. This supports our live feedback goal. The local database is created by downloading the user's mailbox over IMAP. The server runs on the user's machine, so no mail is sent anywhere else.
 
-The Chrome extension is written entirely in plain HTML, CSS and JavaScript, and the server is a Python script.
+We chose this approach over querying Google's Gmail API, since the live feedback mechanism sends a new request after almost every keystroke, and requires a full set of matching emails instead of just the amount of matched emails. This clashes with Google's rate limiter on the Gmail API~\cite{google_gmail_api_quotas}, and also results in slower response times. However, the local copy comes with the risk of being not up-to-date with the emails on the real Gmail inbox.
 
 \subsection{Rule model and matching semantics}
 \label{sec:semantics}
-A filter in Gmail is created by selecting the criteria for the emails the user wants to match and then choosing the actions performed on the matched messages. mail-E evaluates the criteria given by the user against every message in the mailbox copy. The basic criteria are a single word, a single email address as a sender, or the ``Has attachment'' checkbox. However, Gmail also allows matching phrases, where the user needs to put double quotes around the phrase, and alternatives, by using the OR keyword between words or phrases. A lower-case ``or'' is ignored, and words separated by a space are treated as if they were connected with AND, requiring the matched email to contain all of them. The mail-E matcher reproduces these rules, so its count equals Gmail's count of matched emails. We compared the counts given by our matcher against the counts returned by Gmail on a test account to make sure that the results are the same.
+A filter in Gmail is created by selecting the criteria for the emails the user wants to match and then choosing the actions performed on the matched messages. mail-E evaluates the criteria given by the user against every message in the mailbox copy. The basic criteria are a single word, a single email address as a sender, or the ``Has attachment'' checkbox. However, Gmail also allows matching phrases, where the user needs to put double quotes around the phrase, and alternatives, by using the OR keyword between words or phrases. A lower-case ``or'' is ignored, and words separated by a space are treated as if they were connected with AND, requiring the matched email to contain all of them. The mail-E matcher reproduces these rules. We compared the counts given by our matcher against the counts returned by Gmail on a test account, and in our tests the counts agreed for the supported constructs.
 
-Two fields of the filter dialog, ``Date within'' and ``Search'', are used only for searching. When the user clicks ``Create filter'', Gmail drops both of them without telling the user, so the saved filter can match more emails than the search the user just checked. For this reason mail-E computes two counts: one for the search and one for the filter that would be saved.
+Two fields of the filter dialog, ``Date within'' and ``Search'', are used only for searching. When the user clicks ``Create filter'', Gmail drops ``Date within'' and adds a label to the ``Has the words'' field without telling the user, so the saved filter can match different emails than what the search returns. For this reason mail-E computes two counts: one for the search and one for the filter that would be saved.
 
 A filter acts on single messages, but Gmail displays conversations, which can contain several messages. mail-E therefore shows the number of matched conversations first, because this is the number the user sees in Gmail, and the number of messages in them below it.
 
 \subsection{The live views}
 \label{sec:views}
-The entire panel is created in the style of Gmail to make it look similar and integrated. We also use the fonts and colors of the Gmail desktop view. The panel displays different information based on the values of the fields in the filter dialog. mail-E only shows the sections most relevant to the current state of the filter being created, to avoid visual clutter. Figure~\ref{fig:panel} shows the panel in five states.
+The entire panel is created in the style of Gmail to make it look similar and integrated. We also use the fonts and colors of the Gmail desktop view. The panel displays different information based on the values of the fields in the filter dialog. mail-E only shows the sections most relevant to the current state of the filter being created, to avoid visual clutter. Figure~\ref{fig:panel} shows the panel in three states.
 
-\begin{figure}[htbp]
+\begin{figure}[t]
   \centering
   \begin{subfigure}[t]{0.32\textwidth}
+    \vspace{0pt}
     \includegraphics[width=\linewidth]{image/panel-a-match.png}
     \caption{From ``nordlys OR kiosk24'', has the words ``order''.}
     \label{fig:panel-match}
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.32\textwidth}
+    \vspace{0pt}
     \includegraphics[width=\linewidth]{image/panel-b-wording.png}
     \caption{Has the words ``invoice or receipt'': nothing matches, and the lower-case ``or'' is marked.}
     \label{fig:panel-wording}
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.32\textwidth}
-    \includegraphics[width=\linewidth]{image/panel-c-typo.png}
-    \caption{A typo in the sender (``nordlis''): close matches are suggested.}
-    \label{fig:panel-typo}
-  \end{subfigure}
-
-  \medskip
-  \begin{subfigure}[t]{0.32\textwidth}
+    \vspace{0pt}
     \includegraphics[width=\linewidth]{image/panel-d-as-filter.png}
-    \caption{With ``Date within'' set: the search count and the count of the saved filter.}
+    \caption{With ``Date within'' set: the search count and the count of the saved filter. The note about ``Search'' does not hold for labels (Section~\ref{sec:limitations}).}
     \label{fig:panel-filter}
-  \end{subfigure}\hspace{0.02\textwidth}
-  \begin{subfigure}[t]{0.32\textwidth}
-    \includegraphics[width=\linewidth]{image/panel-e-created.png}
-    \caption{After the filter is saved in Gmail.}
-    \label{fig:panel-created}
   \end{subfigure}
-  \caption{The mail-E panel in five states.}
-  \Description{Five screenshots of the mail-E side panel: a normal result with a count, address suggestions and top senders; a zero count with a wording warning; a zero count with suggested close matches; a search count next to a different filter count; and a summary of a created filter.}
+  \caption{The mail-E panel in three states.}
+  \Description{Three screenshots of the mail-E side panel: a normal result with a count, address suggestions and top senders; a zero count with a wording warning; a search count next to a different filter count.}
   \label{fig:panel}
 \end{figure}
 
@@ -340,19 +331,18 @@ The entire panel is created in the style of Gmail to make it look similar and in
     \item The match count (Figure~\ref{fig:panel-match}) shows how many conversations from the local mailbox copy match the given criteria, and the number of messages in them. It is computed on every change in the criteria. A count of 0 usually means that the filter has an error, so in this case the panel names the field of the filter dialog at which the count drops to zero (Figure~\ref{fig:panel-wording}).
     \item ``Check the wording'' (Figure~\ref{fig:panel-wording}) displays a hint about combining multiple words, with the possible error highlighted. The mistakes that result in this hint are writing a lower-case ``or'', writing ``and'', using a comma to separate words, and not putting double quotes around a phrase next to an OR.
     \item ``Addresses containing'' (Figure~\ref{fig:panel-match}) searches through the unique senders and suggests possible addresses to put in the ``From'' field of the filter dialog, alongside the number of conversations from these addresses. This is needed because Gmail matches only whole words and its own suggestions include only the user's contacts.
-    \item ``Things to check'' (Figure~\ref{fig:panel-typo}) is displayed if a field of the filter matches nothing. It displays close matches from the mailbox with their counts, which is useful in case there is a typo in the filter.
+    \item ``Things to check'' is displayed if a field of the filter matches nothing. It displays close matches from the mailbox with their counts, which is useful in case there is a typo in the filter.
     \item ``Top senders'' (Figure~\ref{fig:panel-match}) displays a list of the senders that match the given criteria, alongside their conversation counts and a button to copy their address. It helps the user notice unwanted senders caught by the filter.
-    \item ``As a filter'' (Figure~\ref{fig:panel-filter}) is a special hint for the ``Date within'' and ``Search'' fields of the filter dialog. Since Gmail drops these fields when the filter is created (Section~\ref{sec:semantics}), the panel shows a second count under the search count: the number of conversations the saved filter would catch, with a short explanation.
+    \item ``As a filter'' (Figure~\ref{fig:panel-filter}) is a special hint for the ``Date within'' and ``Search'' fields of the filter dialog. Since Gmail drops ``Date within'' and adds a label to the ``Has the words'' field without telling the user (Section~\ref{sec:semantics}), the panel shows a second count under the search count: the number of conversations the saved filter would catch, with a short explanation.
 \end{itemize}
 
-``Filter created'' (Figure~\ref{fig:panel-created}) is a special section displayed after the user finishes creating a filter. It shows the saved criteria, the chosen actions and the number of messages that match the filter today, and reminds the user that a filter only acts on new emails. Gmail itself only shows a short notification, so this section gives the user insight into the filter they just created.
+``Filter created'' is a special section displayed after the user finishes creating a filter. It shows the saved criteria, the chosen actions and the number of conversations that match the filter today, and reminds the user that a filter only acts on new emails. Gmail itself only shows a short notification, so this section gives the user insight into the filter they just created.
 
 \subsection{Implementation and limitations}
 \label{sec:limitations}
 The tool is implemented without any third-party libraries. The code also supports further insights into the mailbox, such as clashes with existing filters, a preview of actions and user-created test cases, but we decided to focus on the features described in Section~\ref{sec:views} to reduce mental load and visual clutter inside the panel and to streamline the experience.
 
-One important limitation is that the extension works on a local copy of the mailbox that does not update automatically. Before every use of the tool, the user has to download the newest changes in their mailbox. Also, advanced Gmail search operators such as \texttt{list:}, \texttt{older\_than:} and \texttt{filename:} are not evaluated, because the matcher handles only a subset of Gmail's search operators.
-
+mail-E is a prototype, and several things would need to be modified before it could be released. First, the local copy of the mailbox is not synchronized with Gmail, so the user has to download the newest mail before every use. Second, the setup is too heavy for end users: it takes a Gmail app password, a download of the mailbox over IMAP and a Python server running on the user's machine; the process would have to be simplified. Third, the matcher covers only part of what Gmail accepts. Search operators such as \texttt{list:}, \texttt{older\_than:} and \texttt{filename:} are not evaluated, the pipe character is not read as OR, and when a label is chosen in the ``Search'' field, the panel does not count it as part of the saved filter, although Gmail keeps it as a label. Fourth, the content script reads the filter dialog from the Gmail page, so a change in Gmail's interface can break it. Finally, the whole mailbox is held in memory. This worked with the 13\,000 messages of the study, but we did not test larger mailboxes.
 \section{Study Design}
 
 \subsection{Participant Recruitment}
@@ -367,7 +357,7 @@ students, lecturers, group projects and handling hands ins. This makes them an i
 benefit most from using mail-e. Another factor for this choice specifically, is that we ourselves are
 students and this target group is what we would have easiest access to and would make recruitment
 realistic within the time and resources given for the project.\\
-The criteria were:\\
+The criteria were:
 \begin{itemize}
   \item \textbf{Occupation:}  currently enrolled as a student.
   \item \textbf{Email usage:} uses email regularly.
@@ -584,30 +574,34 @@ When asked which they preferred, 29 of 30 chose mail-E; P23 had no clear prefere
 This section interprets our results, focusing on the testing and verification area of end-user software engineering (EUSE). In short, mail-E helped participants to write more correct filters (RQ1). Whether it helped them to judge their filters is only partly answered (RQ2). It gave a better experience with a lower workload, and we found no difference in time (RQ3).
 
 \subsection{Lessons Learned}
-The most important lesson from this study is that end users often do not see where a rule went wrong. Gmail accepts almost any condition and saves the filter without warning that something may be wrong. When a filter catches nothing, the user can find this out from the search, but Gmail does not say why, or that it is likely to be a mistake. More than a third of the filters saved with Gmail only were of this kind. This fits with Ko et al. \cite{ko2011euse}, who describe that end users rarely test their programs systematically. With our tool, we tried to make the effect of a rule visible while it is being written.
+The most important lesson from this study is that end users often do not see where a rule went wrong. Gmail accepts almost any condition and saves the filter without warning that something may be wrong. When a filter catches nothing, the user can find this out from the search, but Gmail does not say why, or that it is likely to be a mistake. With just Gmail, 58 of 163 of the filters saved with Gmail were empty. This fits with Ko et al. \cite{ko2011euse}, who describe that end users rarely test their programs systematically. With our tool, we tried to make the effect of a rule visible while it is being written.
 
 \subsubsection{Making errors visible (RQ1)}\mbox{}\\
-Participants wrote more accurate filters with mail-E. Many of the empty filters failed because of how terms were joined, for instance with a lower-case ``or'', since Gmail does not show how this should be written. Wrong names were the other large cause. With mail-E the count drops to zero and the panel points to a likely reason. This fits with the discussion by Brackenbury et al. \cite{brackenbury2019bugs} of bugs in trigger-action rules that make it hard for users to predict what a rule will do. Phalgune et al. \cite{phalgune2005garbage} found that end users' mistaken judgements mostly accepted wrong values as correct, which is why a tool should make unexpected results easy to notice.
+Participants wrote more accurate filters with mail-E. The result shows the number of successful tasks went from 42 to 81 out of 150, and the number of failed tasks went from 80 to 25. Twenty-four of thirty participants did better with mail-E. The result was similar for the 19 people with correct task sheets, and without the repeated tasks. Many of the empty filters failed because of how terms were joined, for instance with a lower-case ``or''. 
+With mail-E, the number of these errors has been reduced from 31 to 9. Wrong names were the other large cause. The number of incorrect names has decreased at a relatively slower rate—from 18 to 10. Of these 10, we got 5 from only one participant(P3), so it can be said that most people did not have this problem. This fits with the discussion by Brackenbury et al. \cite{brackenbury2019bugs} of bugs in trigger-action rules that make it hard for users to predict what a rule will do. Phalgune et al. \cite{phalgune2005garbage} found that end users' mistaken judgements mostly accepted wrong values as correct, which is why a tool should make unexpected results easy to notice.
 
-However, showing an error was not always enough. The panel shows a zero for empty filters, and 17 of them were still saved with mail-E; we do not know if the zero was overlooked, misunderstood or ignored. The benefit was also much smaller for those who started with mail-E. One explanation is that they had learned something that they took with them to plain Gmail; the capital OR is the likely example, as the panel states it directly. Practice is another explanation, and the two cannot be separated here.
+However, showing an error was not always enough. The panel shows a zero for empty filters, and 23 of them were still saved with mail-E; we do not know if the zero was overlooked, misunderstood or ignored. The benefit was also much smaller for those who started with mail-E. One explanation is that they had learned something that they took with them to plain Gmail; the capital OR is the likely example, as the panel states it directly. Practice is another explanation, and the two cannot be separated here.
 
 The date task showed a different problem. Gmail drops the date when a filter is saved, and neither Gmail nor mail-E shows how to write a date condition that is kept. Dates were also the difficulty that participants named most. For dates the panel only shows the outcome, like FORTNIoT \cite{coppers2020fortniot}. For wording and names it already suggests a fix, which the user has to carry out; it would be useful to adapt the idea from AutoTap \cite{zhang2019autotap}, go one step further and let the tool make the repair.
 
-\subsubsection{Confidence VS Correctness (RQ2)}\mbox{}\\
-To assess this, we compared how participants judged their own work with how their filters actually worked. We could only do this indirectly, with one rating for all tasks in a condition. Live values alone can leave users overconfident \cite{rothermel2000wysiwyt}; we therefore added pointers to possible mistakes, and our tool combines the live count with wording warnings, close matches and top senders. With this combination, participants saved fewer filters that catch nothing. This does not show that they judged their filters more accurately in general.
+\subsubsection{Confidence vs. Correctness (RQ2)}\mbox{}\\
+To assess this, we compared how participants judged their own work with how their filters actually worked. We could only do this indirectly, with one rating for all tasks in a condition. Live values alone can leave users overconfident \cite{rothermel2000wysiwyt}; we therefore added pointers to possible mistakes, and our tool combines the live count with wording warnings, close matches and top senders. With this combination, participants saved fewer filters that catch nothing.
 
-When a filter catches some mail, it is hard to see if it is complete. Those who rated their performance highly still had several filters that were not exactly right, although they did better than those who gave low ratings, so this is not enough to call them overconfident. In the study by Rothermel et al. \cite{rothermel2000wysiwyt}, the participants who were less overconfident had feedback on how thoroughly they had tested. mail-E does not have this, and it may be worth adding. A future study should also ask for a judgement after each filter.
+With mail-E, their ratings they gave to their own performance also matched their correctness a little (rho = .40), which was not the case with Gmail only (rho = .15). 
+This does not show that they judged their filters more accurately in general.
+
+When a filter catches some mail, it is hard to see if it is complete. The 16 participants who rated their performance highly still had about 2 of 5 filters that were not exactly right. This is not enough to call them overconfident. In the study by Rothermel et al. \cite{rothermel2000wysiwyt}, the participants who were less overconfident had feedback on how thoroughly they had tested. mail-E does not have this, and it may be worth adding. A future study should also ask for a judgement after each filter.
 
 \subsubsection{Effortless testing (RQ3)}\mbox{}\\
-With mail-E, participants reported a better experience with a lower workload, and almost all preferred it. Testing cost them no extra step, which matters because users skip features that demand attention \cite{ko2011euse}. It was still not effortless; mental demand was 2.77 of 5 with mail-E. We also found no difference in time.
+With mail-E, participants reported a better experience with a lower workload, and almost all preferred it. Testing cost them no extra step, which matters because users skip features that demand attention \cite{ko2011euse}. It was still not effortless; mental demand was 2.92 of 5 with mail-E. We also found no difference in time.
 
 Why did it feel better, if it was not faster? One reading is that participants were less unsure of what their filter did, which is supported by the drop in frustration and by the five participants who could not tell without the tool whether a filter worked. However, P8 found less trial and error with mail-E and still wanted to confirm its results, and we did not ask about certainty directly. The ratings should also not be taken as evidence of correctness, because those who started with mail-E liked it about as much as the others did without being clearly better with it. Participants also told their preference to the people who had built the tool.
 
 \subsection{Implications for Theory}
 \label{sec:theory}
-Live feedback on what a rule catches does not show what it misses. In this kind of testing the user is the oracle, meaning the one who decides if a result is right, and users are often mistaken \cite{phalgune2005garbage}. A count of zero is easy to judge, because it is usually wrong. A list of caught mail is harder. The user can see extra mail in the list, but cannot see mail that is missing from it. Most of our partial results only missed mail (21 of 32 with mail-E). Nine of these came from tasks split over two filters. Without them it is 12 of 23, so the pattern is weaker, but still there. Feedback on what a rule catches should therefore be treated separately from feedback on what it misses, which mail-E offers only through suggested addresses and close matches.
+Live feedback on what a rule catches does not show what it misses. In this kind of testing the user is the oracle, meaning the one who decides if a result is right, and users are often mistaken \cite{phalgune2005garbage}. A count of zero is easy to judge, because it is usually wrong. A list of caught mail is harder. The user can see extra mail in the list, but cannot see mail that is missing from it. Most of our partial results only missed mail (29 of 44 with mail-E). Ten of these came from tasks split over two filters. Without them it is 19 of 34, so the pattern is weaker, but still there. Feedback on what a rule catches should therefore be treated separately from feedback on what it misses, which mail-E offers only through suggested addresses and close matches.
 
-Our contribution is a test of live feedback in an editor that people already use, where we measured if the finished rule was correct. Earlier work comes close to this in three ways. For rule previews, FORTNIoT \cite{coppers2020fortniot} and TapDiff \cite{zhao2021tapdiff} showed that people understand or choose rules better when they see the behaviour. AutoTap \cite{zhang2019autotap} is closer to our work, since novices made fewer mistakes with it. There, the users state properties and the tool makes or repairs the rule; in our study they write the rule themselves in Gmail, and we score the saved rule against a mailbox. To our knowledge, this had not been done for a mainstream email editor. In spreadsheet testing \cite{rothermel2001methodology,burnett2003assertions} the user judges a value that is on the screen. With a filter, the missing mail is not on the screen, so a tool for testing filters has to show more than the result.
+Our contribution is a test of live feedback in an editor that people already use, where we measured if the finished rule was correct. Earlier work comes close to this in three ways. For rule previews, FORTNIoT \cite{coppers2020fortniot} and TapDiff \cite{zhao2021tapdiff} showed that people understand or choose rules better when they see the behaviour. AutoTap \cite{zhang2019autotap} is closer to our work, since novices made fewer mistakes with it. There, the users state properties and the tool makes or repairs the rule; in our study, they write the rule themselves in Gmail, and we score the saved rule against a mailbox. To our knowledge, this has not been done for a mainstream email editor. In spreadsheet testing \cite{rothermel2001methodology,burnett2003assertions} the user judges a value that is on the screen. With a filter, the missing mail is not on the screen, so a tool for testing filters has to show more than the result.
 
 For liveness, mail-E is at level 3, as it updates on every edit \cite{tanimoto1990viva,tanimoto2013perspective}. The levels describe when feedback arrives. Six of our participants found parts of the panel unclear or easy to miss. Later work should therefore also study if live feedback is noticed and understood.
 
@@ -617,21 +611,27 @@ The order result suggests a hypothesis: live feedback may teach people how to wr
 \label{sec:practice}
 For editors such as Gmail, the simplest change would be a warning before a filter is saved. It should cover a lower-case ``or'' and ``and'', and commas, slashes or quotes side by side, as these were behind about half of the empty filters in plain Gmail. A count of zero for the filter itself should also be shown. It should be a warning and not a block, because zero can be correct when the mail has not arrived yet.
 
-Two smaller parts of mail-E could be adopted directly. The first is to search all senders by part of a name, as wrong names were the second largest cause. The second is to show the count of the saved filter beside that of the search whenever a field is dropped. The Search field also needs to be clearer. A label chosen there is saved as a criterion, while the rest of the field is dropped, and five empty filters in plain Gmail had such a label that did not belong to the task.
+Two smaller parts of mail-E could be adopted directly. The first is to search all senders by part of a name, as wrong names were the second largest cause. The second is to show the count of the saved filter beside that of the search whenever a field is dropped. The Search field also needs to be clearer. A label chosen there is saved as a criterion, while the rest of the field is dropped, and six empty filters in plain Gmail had such a label that did not belong to the task.
 
 For mail-E and similar tools, the next step would be to show near misses, for instance mail that fits all criteria but one, limited to senders or words close to those in the filter. This would address some of the missing mail that a list of matches cannot show, but it is untested. Warnings should also say what is still wrong after an edit; P19 saw a warning stay after a fix without learning why. Park et al. \cite{park2019email} conclude that users need better ways to debug and test email automation; our study suggests that this can be added beside an existing editor, without a new rule language.
 
 \subsection{Threats to Validity}
 \label{sec:threats}
-\paragraph{Internal validity.} The major threat is carryover, which affects RQ1. A within-subject design assumes that the first condition does not change the second, and here it may have. Half of the participants started with each condition, so ordinary practice should help both conditions about equally. However, if people learned something from mail-E and used it in plain Gmail, plain Gmail looks better than it is, and our overall difference is too small. The difference in the first session is somewhat larger (.39 against .32), which fits with this. We therefore trust the first session most. Task set and condition were also tied for 15 of 20 participants, and we do not know whether the sets are equally difficult. The comparison on set A alone removes this problem, but it leaves 15 people, and the five with mail-E (P25 to P29) took part one after the other. The sessions were run by three pairs of moderators and observers, so differences between the pairs may also play a part.
+\paragraph{Internal validity.} The major threat is carryover, which affects RQ1. A within-subject design assumes that the first condition does not change the second, and here it may have. Half of the participants started with each condition, so ordinary practice should help both conditions about equally. However, if people learned something from mail-E and used it in plain Gmail, plain Gmail looks better than it is, and our overall difference is too small. The difference in the first session is somewhat larger (.44 against .33), which fits with this. We therefore trust the first session most. Task set and condition were also tied for 14 of 19 participants, and we do not know whether the sets are equally difficult. The comparison on set A alone removes this problem, but it leaves 15 people, and the five with mail-E (P25 to P29) took part one after the other. 
+For 11 participants, the task sheets were also mixed up, so 33 of the 300 graded tasks repeated a task from the first session. Leaving these out gives a similar result (.42 and .75).
+
+The sessions were run by three pairs of moderators and observers, so differences between the pairs may also play a part.
 
 Hints were given by the moderators in 17 of 100 tasks with mail-E and in 11 with Gmail only, with the count missing for two tasks. Leaving the hinted tasks out does not change the result (.33 and .67, $p = .002$), so we consider this minor. Reminders to use the panel were not counted separately, and their effect is unknown.
 
-\paragraph{Construct validity.} The grading standard was made after the sessions by the people who built the tool, with the errors already known. This is a major weakness for trust in RQ1, although the same script was applied to both conditions and the thresholds are reported, so it does not favour one condition in an obvious way. The script also uses the same matcher as mail-E. An error in it would affect both conditions, but it could favour mail-E, since those participants saw the matcher's counts while they worked; our comparison with Gmail's own counts on a test account is what reduces this threat. F1 judges the mailbox as it is today, so a filter can be right by luck. P12's \texttt{Invoice OR Receipts}, for instance, caught exactly the right mail only because the shops write ``receipt''. For RQ2, the lack of a confidence question and the ambiguous task 6 are major. The performance item was also labelled as reversed on the second form only. This is major for RQ2. It is minor for raw TLX, where it is only one of six items.
+\paragraph{Construct validity.} The grading standard was made after the sessions by the people who built the tool, with the errors already known. This is a major weakness for trust in RQ1, although the same script was applied to both conditions and the thresholds are reported, so it does not favour one condition in an obvious way. The script also uses the same matcher as mail-E. An error in it would affect both conditions, but it could favour mail-E, since those participants saw the matcher's counts while they worked; our comparison with Gmail's own counts on a test account is what reduces this threat. F1 judges the mailbox as it is today, so a filter can be right by luck. P12's \texttt{Invoice OR Receipts}, for instance, caught exactly the right mail only because the shops write ``receipt''.
+All the filters of P1 to P3, and the second session of P4's filters, were typed in from the screen recordings, which may have added small errors.
+
+For RQ2, the lack of a confidence question and the ambiguous task 6 are major threats. The NASA-TLX was also answered on a 0 to 5 scale by P1 to P10 and on a 1 to 5 scale by the others. P9's scale is unclear. This is considerable for RQ2, where the correlation depends on the rescaling, and makes the workload ratings less reliable.
 
 The ratings in RQ3 are probably too kind, as the people asking had built the tool. P18 changed one rating of mail-E from 6 to 2 after being told that there was no need to be nice, but had also asked in the same exchange whether the question was about the filter or the whole experience; both can explain the change. The tool was also new to everyone. The real difference is therefore probably smaller, but we do not think it goes the other way, since 28 of 30 gave the higher UEQ-S score to mail-E.
 
-\paragraph{Conclusion validity.} Correctness rests on 20 participants, and the ten left out were the first ten and not a random selection. Their UEQ-S gain was larger than that of the others (2.36 against 1.66), so the results for RQ1 and RQ3 come from somewhat different groups. This could have been avoided by checking the task sheets before the first session and the exports after every session. Adding the six participants with usable exports gives a similar result for RQ1 (Section~\ref{sec:rq1}). We also ran many tests without correcting for their number. The main results for correctness and experience are strong enough for this to be minor, but the results for temporal demand and empty filters are less certain, and RQ2 depends on the latter. The open answers were grouped in a single pass with no second coder, so the number of people under each topic is approximate.
+\paragraph{Conclusion validity.} Correctness rests on 30 participants, and the ten left out were the first ten and not a random selection. Their UEQ-S gain was larger than that of the others (.35 against .67), so the results for RQ1 and RQ3 come from somewhat different groups. This could have been avoided by checking the task sheets before the first session and the exports after every session. Adding the six participants with usable exports gives a similar result for RQ1 (Section~\ref{sec:rq1}). We also ran many tests without correcting for their number. The main results for correctness and experience are strong enough for this to be minor, but the results for temporal demand and empty filters are less certain, and RQ2 depends on the latter. The open answers were grouped in a single pass with no second coder, so the number of people under each topic is approximate.
 
 \paragraph{External validity.} The participants were a convenience sample aged 18 to 29, among them four high-school students. The mailbox was synthetic and in English, with 13\,000 messages, and nobody used their own mail. The only action was to add a star, so a wrong filter cost nothing, and no filter was used over time. The results therefore apply to first attempts at simple filters; whether the effect holds for real mail and for experienced users is unknown.
 
