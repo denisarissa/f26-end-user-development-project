@@ -268,10 +268,10 @@ mail-E is a Chrome extension that opens as a side panel inside the browser and d
 \subsection{Design goals}
 \label{sec:goals}
 \begin{itemize}
-    \item \textbf{Live feedback}
-    \item \textbf{The filter is written in Gmail}
-    \item \textbf{No side effects}
-    \item \textbf{Clear communication}
+    \item \textbf{Live feedback.} The mail-E panel is recomputed and refreshed after every change the user makes in Gmail's filter dialog. There is no button to run the calculations.
+    \item \textbf{The filter is written in Gmail.} The panel only mirrors the values of the inputs in Gmail's filter dialog and does not contain inputs of its own.
+    \item \textbf{No side effects.} The extension executes no actions on the user's mailbox. It is fully read-only.
+    \item \textbf{Clear communication.} A possible mistake in a filter is displayed clearly, together with the field it comes from and a suggestion on how to fix it.
 \end{itemize}
 
 \subsection{Architecture}
@@ -512,7 +512,7 @@ The qualitative analysis was based on observer notes, screen and audio recording
 
 \mbox{}\\
 
-Overall, the task results were used to examine differences in filter creation performance and address RQ1 by comparing the correctness of filters created with and without mail-E. To address RQ2, the number of saved filters that matched no emails, participants' perceived performance ratings from the NASA-TLX and the written responses to Task 6 were examined as indirect measures of participants' ability to judge filter correctness. The limitations of these measures are discussed in Section ~\ref{sec:rq2}. Finally, the UEQ-S and NASA-TLX results, together with the qualitative data and task completion times, were used to address RQ3 by providing insight into participants' experiences and workload across the two conditions.
+RQ1 is answered with the correctness of the filters. For RQ2 we use three indirect measures: the filters that matched no emails, the performance ratings from the NASA-TLX and the numbers written in Task 6. RQ3 is answered with the UEQ-S, the NASA-TLX, the completion times and the open answers.
 
 
 
