@@ -27,9 +27,12 @@ jobs:
       - name: Package the submission
         run: |
           mkdir dist
-          cp "$LATEX_DIR/${LATEX_MAIN%.tex}.pdf" dist/article.pdf
-          git archive --format=zip -o dist/latex-project.zip HEAD -- . ':!src' ':!.github' ':!.gitignore'
-          git archive --format=zip -o dist/source-code.zip HEAD:src
+          cp "$LATEX_DIR/${LATEX_MAIN%.tex}.pdf" dist/1-article.pdf
+          git archive --format=zip -o dist/2-latex-project.zip HEAD -- . ':!src' ':!video' ':!.github' ':!.gitignore'
+          git archive --format=zip -o dist/3-source-code.zip HEAD:src
+          cp video/mail-E-demo.mp4 dist/4-video-demo.mp4
+          cp .github/handin.md dist/README.md
+          cat .github/handin.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the files
         uses: actions/upload-artifact@v4
