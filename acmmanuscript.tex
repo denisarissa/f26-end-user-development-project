@@ -943,6 +943,48 @@ Rated from 1 (very low) to 5 (very high). The scale was different for the first 
 \end{itemize}
 }
 
+\section{Running mail-E and its Source Code}
+\label{app:tool}
+{\small
+\subsection*{Requirements}
+
+Python 3.11 or newer, and Google Chrome. The server uses only the standard library.
+
+\subsection*{How to run it}
+
+\begin{enumerate}
+\item Start the server with \texttt{./serve.py}. The first time, it builds \texttt{demo.db}, the synthetic mailbox of 13,000 messages used in the study. If there is a \texttt{mail.db} (a copy of a real mailbox), the server uses that one; \texttt{./serve.py -{}-db demo.db} selects the synthetic mailbox.
+\item Open \texttt{chrome://extensions}, turn on \emph{Developer mode}, choose \emph{Load unpacked} and select the \texttt{extension/} folder.
+\item Open Gmail and click the mail-E icon. The side panel opens.
+\item Open Gmail's search options or \emph{Create filter} and type. The panel follows every change.
+\end{enumerate}
+
+\subsection*{Main files}
+
+\begin{tabular}{@{}p{3.6cm}p{9.6cm}@{}}
+\toprule
+\textbf{File} & \textbf{Role} \\
+\midrule
+\texttt{extension/} & \texttt{content.js} reads Gmail's filter dialog and sends a snapshot on every change; \texttt{panel.html}, \texttt{panel.js} and \texttt{panel.css} are the side panel \\
+\texttt{serve.py} & the local server; loads the mailbox once and answers \texttt{POST /match} on every change \\
+\texttt{matcher.py} & Gmail's matching rules: whole words, OR, quoted phrases, and the From, To and Subject fields \\
+\texttt{rules.py} & reads a Gmail filter export \\
+\texttt{synth.py} & builds the synthetic mailbox \\
+\texttt{dump.py} & copies a real Gmail mailbox over IMAP, read-only \\
+\texttt{score.py} & scores a participant's exported filters against the tasks (precision, recall and F1) \\
+\texttt{gmail\_import.py}, \texttt{gmail\_reset.py} & load the synthetic mailbox into a test Gmail account, and reset it between participants \\
+\bottomrule
+\end{tabular}
+
+\subsection*{Tests}
+
+The mailbox, the matching rules, the filter export, the server and the synthetic mailbox each have a test file (\texttt{test\_*.py}). They need no network and no test framework. Two pages in \texttt{extension/test/} check the extension against a copy of Gmail's dialog.
+
+\subsection*{Limitations}
+
+mail-E is a prototype. The local copy of the mailbox is not synchronised with Gmail, so new mail is not counted until the copy is made again. The matching rules cover only part of Gmail's search operators; for example, \texttt{list:}, \texttt{older\_than:} and \texttt{filename:} are not evaluated.
+}
+
 \end{document}
 \endinput
 %%
