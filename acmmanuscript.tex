@@ -234,7 +234,7 @@ Therefore, the mechanism of showing users what their rules would do before enabl
 \emph{Liveness} describes how quickly and automatically an environment shows the effect of a change. Tanimoto \cite{tanimoto1990viva} defined four levels of liveness and later added two predictive ones \cite{tanimoto2013perspective}. The one we are using for our tool is level 3: every edit triggers new feedback without the user asking for a run. WYSIWYT (What You See Is What You Test), a method for testing spreadsheets \cite{rothermel2001methodology}, works because its feedback updates after every edit, which keeps the cost of testing close to zero. This matters because users skip features that demand attention \cite{ko2011euse}. However, liveness alone is not enough. For example, in a controlled experiment by Rothermel et al. \cite{rothermel2000wysiwyt}, participants (advanced computer science students) who saw only live values tested less effectively and were significantly more overconfident than participants who also got live feedback. All of this suggests that live values should come with feedback that helps the user find likely mistakes and not just ask the user to judge their own results.
 
 \subsection{Existing Tools}
-We reviewed email tools and general automation platforms using their official documentation.
+We reviewed email tools and general automation platforms using their official documentation (Table~\ref{tab:existing-tools}).
 \\
 \begin{table}[htbp]
 \caption{Comparison of existing tools, based on their official documentation.}
