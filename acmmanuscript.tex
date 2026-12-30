@@ -980,9 +980,6 @@ Python 3.11 or newer, and Google Chrome. The server uses only the standard libra
 
 The mailbox, the matching rules, the filter export, the server and the synthetic mailbox each have a test file (\texttt{test\_*.py}). They need no network and no test framework. Two pages in \texttt{extension/test/} check the extension against a copy of Gmail's dialog.
 
-\subsection*{Limitations}
-
-mail-E is a prototype. The local copy of the mailbox is not synchronised with Gmail, so new mail is not counted until the copy is made again. The matching rules cover only part of Gmail's search operators; for example, \texttt{list:}, \texttt{older\_than:} and \texttt{filename:} are not evaluated.
 }
 
 \end{document}
