@@ -7,12 +7,17 @@ account back. The second set, one for one with this one, is [TASKS-B.md](TASKS-B
 participant's sheet — the task texts alone, nothing below — is
 [tasks-for-user-A.md](tasks-for-user-A.md).
 
-**Scoring.** Every task has one ideal set of messages. A task is solved when the saved
-filter's criteria select exactly that set and the action is *Star it* — the only action in
-either set, one tick, nothing to create or name. "Also correct" forms count as solved. Both
-groups are scored after the session by running the saved filters' criteria through
-`serve.py`'s `/match`, not by reading the sheet; tasks 5 and 6 also ask for something
-written on the sheet, scored as described under each.
+**Scoring.** Every task has one ideal set of messages. After the sessions, `score.py` runs
+each saved filter over the mailbox and compares what it catches with that set. The result is
+an F1 score from 0 to 1, which falls when right mail is missing or wrong mail is caught. A
+task is successful when the filter catches exactly the ideal set (F1 = 1), partially
+successful when it catches some of it (F1 from 0.1 to below 1), and failed below 0.1 or when
+no filter was saved. A task split over several filters is scored on the best single filter.
+Only what the filter catches counts; the action is always *Star it* and is not part of the
+score. Tasks 5 and 6 also ask for something written on the sheet. That answer is recorded
+but not graded, and task 6 is not graded at all, because Gmail drops the date and any filter
+with the right sender would pass. The notes on sheet answers under tasks 5 and 6 describe
+the plan made before the study.
 
 **Where the numbers come from.** Every count below is **conversations** first — the number
 Gmail's list, its pager and the panel's big number show — with the messages inside them in

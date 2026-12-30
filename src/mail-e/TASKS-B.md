@@ -9,9 +9,10 @@ difficulties with new surface in set B. The participant's sheet — the task tex
 [tasks-for-user-B.md](tasks-for-user-B.md).
 
 **Scoring, numbers, control path, panel elements:** as in TASKS.md. Conversations first,
-the messages in them in brackets; the action is always *Star it*; a task is solved when
-the saved filter's criteria select exactly the ideal set; tasks 5 and 6 also score what is
-written on the sheet. The task texts say "or" wherever the filter needs an OR.
+the messages in them in brackets; the action is always *Star it*; a task is graded by the
+F1 score of the saved filter, as described in TASKS.md; what is written on the sheet in
+tasks 5 and 6 is recorded but not graded, and task 6 is not graded. The task texts say "or"
+wherever the filter needs an OR.
 
 ---
 
